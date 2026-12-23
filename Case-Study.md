@@ -2,7 +2,7 @@
 
 > A product management case study covering problem definition, market discovery, user  
 > research, experiment design, prototyping, usability testing, iteration and success metrics dashboard  
-> **Status:** Custom-made BulPay dashboard in progress.
+> **Status:** Core case study complete. Next step: usability testing of prototype V3.
 
 ---
 
@@ -67,7 +67,7 @@ Once I completed the interviews I gathered all my insights to define the pattern
 This led me to create my User Persona: George, a 53-years old cashier 
 from Sofia - who grounds every design decision that followed.
 
-📄 *See:* `01_experimentation/user-persona.pdf`
+📄 *See:* [User_Persona.md](01_Experimentation/User_Persona.md)
 
 ---
 
@@ -92,14 +92,13 @@ full send-money experience with enough fidelity to generate genuine user reactio
 
 ---
 
-## Hypotheses I Am Testing
+## Hypotheses
 
-I defined four hypotheses before running moderated usability tests 
-with 6 participants from my target segment:
+I tested four hypotheses, with pass marks based on a group of 6 participants:
 
 **H1 - Core Flow Simplicity:** At least 5/6 participants will complete 
 "Send €15 to a saved recipient" beginning from login screen and ending at “Successful transfer” screen 
-without moderator assistance.
+without moderator assistance in ≤ 2 minutes.
 
 **H2 - Home Screen Clarity:** At least 5/6 participants will tap the correct entry point to start 
 a transfer from the Home screen within 15 seconds, without exploring more 
@@ -112,25 +111,44 @@ that the money was sent at ≥ 5/7 and can identify at least two confirmation cu
 **H4 - Security:** At least 5/6 participants will rate their feeling of safety at ≥ 5/7,  
 and fewer than 2 participants will question or resist the additional PIN confirmation step.
 
+---
+
+## What Testing Taught Me
+
+**Round 1 - V1, 3 participants.** I planned for 6, but the first three all struggled with the Home screen. To send money, 
+they first had to tap the card, and nobody realised it. It felt intuitive to me because I had designed it. 
+The timing target was missed. The problem was clear, so I skipped the last three sessions and went straight to V2.
+
+**What I changed.** In V2, the Home screen shows the card, the balance and a large "Send Money" button. 
+I also redesigned the card to look like a real one and removed a login screen.
+
+**Round 2 - V2, 5 new participants.** I chose different people so that nobody already knew the flow. 
+All five had better scores, timing and feedback than in round 1, and the timing target was met.
+
+V3 adds extras such as a card carousel, top-up and working 
+settings, and has not been tested yet.
+
 📄 *See:* [04_Usability_Research](04_Usability_Research/) · [Usability_Research.md](04_Usability_Research/Usability_Research.md)
 
 ---
 
 ## Building a Success Metrics Dashboard
 
-With the usability research complete, I shifted focus to answering a harder question: **if this product were live, how would I know it was working?**
+After two rounds of testing, I shifted focus to answering a harder question: **if this product were live, how would I know it was working?**
 
 I started by identifying the **North Star Metric (NSM)**: the single number that best captures whether BulPay is delivering real value to its users. For BulPay, that is **transactions completed per active user per month** — because a user who keeps sending money is a user who trusts the product. All other metrics were evaluated in relation to how well they predict or explain movement in the NSM.
 
-From there I synthesised a longlist of candidate metrics across acquisition, engagement, retention, payment quality, and financial performance — then cut it down to a **prioritised top-20 list**, grouping them into five measurement zones:
+From there I synthesised a longlist of candidate metrics, prioritised it, and grouped the final **29 metrics into seven sections**:
 
-- **Zone 1 — Health Pulse:** NSM, Monthly Active Users (MAU), and D30 retention — the three metrics that tell you whether the product is fundamentally working.
-- **Zone 2 — Financial Performance:** Gross Merchandise Volume (GMV), Average Transaction Value (ATV), cost per transaction, and wallet balance trends.
-- **Zone 3 — User Behaviour:** session heatmap by day and hour, payment frequency distribution, and time-to-first-payment histogram.
-- **Zone 4 — Payment Flow & Quality:** a step-by-step conversion funnel, time-to-complete distribution, PIN attempt trends, and technical success rate.
-- **Zone 5 — Card Ecosystem:** cards linked per user and payment source switch rate — a proxy for how deeply users embed BulPay into their financial habits.
+- **Health Pulse:** transactions per active user (NSM), Monthly Active Users (MAU) and cohort retention - the metrics that tell you whether the product is fundamentally working.
+- **Financial Performance:** gross and average transaction value, revenue, revenue per user and money under management.
+- **Unit Economics:** lifetime value, customer acquisition cost, revenue per active user and gross margin.
+- **Growth & Acquisition:** registrations, channel split, onboarding funnel and activation rate by channel.
+- **User Behaviour & Card Ecosystem:** session heatmap, payment frequency, time to first payment, linked cards and bilateral transactions.
+- **Payment Flow & Quality:** send-payment funnel, time to complete, PIN attempts and post-commit success rate.
+- **Trust, Safety & Compliance:** crash rate, uptime, KYC pass rate and regulatory incidents.
 
-I then built a **single-page interactive HTML dashboard** using Chart.js and PapaParse, backed by two synthetic CSV files (50 users, 466 sessions across Jan–Mar 2026) that simulate a realistic early-growth curve. The dashboard computes every metric programmatically from the raw data — no hardcoded values. A global 7D / 30D / 90D filter re-slices all financial metrics dynamically, while cohort-level health metrics (NSM, MAU, D30) remain pinned to their full-period values to avoid misleading short-window reads.
+I then built a **single-page interactive HTML dashboard** using Chart.js and PapaParse. BulPay is not a live product, so the dashboard runs on **simulated data**: four CSV files covering 768 users and 28,044 sessions from April 2024 to March 2026, generated to represent a realistic early-growth curve. The dashboard can be filtered by month range, device, age group and payment type, and broken down by week, month or quarter.
 
 The visual design uses the **exact same color tokens and typography as the BulPay prototype** — a deliberate signal that the dashboard and the product are one coherent system, not two separate artefacts.
 
@@ -138,15 +156,21 @@ The visual design uses the **exact same color tokens and typography as the BulPa
 
 ---
 
-## Reflections (project is still in progress so this section is only partially-complete)
+## Reflections
 
 This project taught me that the best product insights rarely come from 
 a whiteboard. They come from paying attention to the people around you 
-and being empathetic for their struggles.
+and being empathetic towards their struggles.
 
-The structured process of working through the experiment canvas, interviews, user persona, wireframes, 
-prototype, usability testing - taught me how to take a raw observation and turn 
-it into a testable and defensible MVP. It also challenged my original assumptions and my prototype hypotheses: I thought speed was a top priority... I also thought my original home screen was easy to use... but based on user feedback I quickly adapted and adjusted my work to deliver a more polished product.
+**What I got wrong**
+- I assumed speed was a top priority. Interviews showed that fees and anxiety mattered more.
+- I assumed tapping the card was obvious. None of my three V1 testers saw it.
+
+**What I would do differently**
+- Publish the results right after each round, while every detail is fresh.
+- Test the riskiest screen earlier, before polishing the rest of the flow.
+
+**What comes next**
+- Test V3 with 5-6 people from the target segment and score it against H1-H4.
 
 ---
-

@@ -480,18 +480,18 @@ The following principles are non-negotiable design constraints derived directly 
 
 ### 7.5 Usability Test Hypotheses
 
-Four hypotheses are currently being tested through moderated usability sessions with 6 participants:
+The usability tests covered four hypotheses, with pass marks based on a group of 6 participants. Testing ran in two rounds: V1 with 3 participants and V2 with 5 new participants.
 
 
 | Hypothesis                    | Success Criteria                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **H1 — Core Flow Simplicity** | ≥5/6 participants complete 'Send €15 to a saved recipient' without assistance.          |
+| **H1 — Core Flow Simplicity** | ≥5/6 participants complete 'Send €15 to a saved recipient' without assistance in ≤2 minutes.          |
 | **H2 — Home Screen Clarity**  | ≥5/6 participants tap the correct entry point within 15 seconds without exploring unrelated features. |
 | **H3 — Trustworthiness**      | ≥5/6 participants rate confidence that money was sent at ≥5/7 and can identify two confirmation cues. |
 | **H4 — Security**             | ≥5/6 participants rate their feeling of safety at ≥5/7 and fewer than 2 question the PIN step.        |
 
 
-> *Results: Usability testing is currently in progress. Results to be incorporated upon completion.*
+> **Results:** All 3 participants in round 1 (V1) struggled with the Home screen, and nobody realised they had to tap the card to send money. After the redesign, all 5 new participants in round 2 (V2) had better scores, timing and feedback, and the timing target was met. Full results: [Usability Research](../04_Usability_Research/Usability_Research.md#results).
 
 ---
 
