@@ -491,7 +491,7 @@ The usability tests covered four hypotheses, with pass marks based on a group of
 | **H4 — Security**             | ≥5/6 participants rate their feeling of safety at ≥5/7 and fewer than 2 question the PIN step.        |
 
 
-> **Results:** All 3 participants in round 1 (V1) struggled with the Home screen, and nobody realised they had to tap the card to send money. After the redesign, all 5 new participants in round 2 (V2) had better scores, timing and feedback, and the timing target was met. Full results: [Usability Research](../04_Usability_Research/Usability_Research.md#results).
+> **Results:** All 3 participants in round 1 (V1) struggled to find how to start a transfer on the Home screen. After the redesign, all 5 new participants in round 2 (V2) had better scores, timing and feedback, and the timing target was met. Full results: [Usability Research](../04_Usability_Research/Usability_Research.md#results).
 
 ---
 

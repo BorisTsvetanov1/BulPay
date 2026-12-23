@@ -8,7 +8,7 @@ To understand the complete picture of the problem start with the [Case-Study.md]
 
 ## Key outcomes
 - **Changed the core promise after 10 user interviews:** from "simple, fast payments" to "simple, stress-free payments", because fees and anxiety mattered more than speed.
-- **Found a critical usability problem:** none of the 3 people who tested V1 realised they had to tap the card to send money.
+- **Found a critical usability problem:** all 3 people who tested V1 struggled to find how to start a transfer on the Home screen.
 - **Fixed it and retested with new people:** V2 put a large "Send Money" button on the Home screen, and all 5 new participants had better scores, timing and feedback. V2 met the 2-minute timing target that V1 missed.
 - **Defined how success would be measured:** a North Star Metric and a 29-metric interactive dashboard, built on simulated data.
 - **Next:** usability testing of V3, the current version.

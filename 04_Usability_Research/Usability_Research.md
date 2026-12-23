@@ -60,7 +60,7 @@ I ran two rounds of usability testing on the clickable prototype, with 8 differe
 
 | Round | Prototype | Planned | Tested | Timing target (2 min) | Outcome |
 |---|---|---|---|---|---|
-| 1 | V1 | 6 | 3 | ❌ Not met | All 3 struggled with the Home screen. Nobody realised they had to tap the card before they could send money. |
+| 1 | V1 | 6 | 3 | ❌ Not met | All 3 struggled to find how to start a transfer on the Home screen. |
 | 2 | V2 (redesigned) | 5 | 5 new people | ✅ Met | All 5 had better scores, timing and feedback than in round 1. |
 
 **Why I stopped round 1 early:** I planned to test V1 with 6 people. After the first 3 all struggled with the same thing, the problem was clear, so I skipped the remaining 3 sessions and went straight to building V2.
@@ -69,18 +69,56 @@ I deliberately recruited different people for round 2. Anyone who had seen V1 wo
 
 **What I measured:** I observed where each participant got stuck and timed how long each one took to complete the send-money task.
 
-### Key finding: the card did not look tappable
+### Key finding: it was not clear how to start a transfer
 
 In V1, the only way to start a transfer was to tap the card on the Home screen. That was intuitive to me, but it was a real obstacle for all three participants. Nothing on the screen told them that the card could be tapped.
 
 In V2, the Home screen opens directly on the card, the available balance and a large **"Send Money"** button. The next step is now written on the screen, so users no longer have to guess it.
+
+### Round 1 session notes
+
+Detailed notes cover two of the three V1 participants. The interviews were in Bulgarian and the quotes are translated.
+
+| | P1 | P2 |
+|---|---|---|
+| **Confidence that the money was sent** | 6/7 | 6.5/7 |
+| **Feeling of safety** | 6/7 | 5/7 |
+| **Confirmation cues they named** | Green tick, "Payment sent" message | Green tick, recipient's name, amount |
+| **Second PIN step** | Good and easy | Wanted it, as it gave reassurance. A fingerprint would be even better |
+| **Compared with their usual payment apps** | Similar to the good ones, on the easier side | Similar, because the logic is the same |
+| **Where they got stuck** | Found "Add Card" and the words "Select payment method" confusing. Briefly wondered whether there was enough money in the account | Opened "Add Card" and tried to add the recipient as a card. Also tapped the "Select payment method" text |
+
+Both participants trusted the payment once it was sent. The difficulty was at the start, on the Home screen.
+
+> *"There aren't many steps and it can be done quickly."* (P1, on why the app felt easy)
+
+> *"That it happens right away and there is no fee."* (P1, on what would make them use the app)
+
+> *"Everything is very easy if you have the person's name."* (P2, on sending money)
+
+### What the notes showed and what V2 does
+
+| Finding in V1 | In V2 |
+|---|---|
+| "Add Card" drew attention away from sending money | The Home screen has no "Add Card" button. "Send Money" is the main action |
+| "Select payment method" was unclear, and P2 tapped the text itself | The instruction is gone from the Home screen |
+| P1 wondered about the balance, and P2 preferred to see it without tapping "View Balance" | The available balance is always visible on the Home screen |
+| P2 would have tapped the card if it had shown their name | The card shows the cardholder's name |
+
+**Idea for a later version:** P1 wanted a notification once the recipient has received the money.
+
+### What I'd improve in my test setup
+
+- **Ask a more concrete last question.** "What would need to be true for you to use this for a real transfer?" was too abstract. Both participants answered literally, for example "to have money on the card".
+- **Say that the recipient is already saved.** I forgot to mention this before the task.
+- **Explain the starting point in the scenario.** Participants should know that the app is already set up, with a card added and money in it.
 
 ### Hypotheses: where they stand
 
 | Hypothesis | V1 | V2 |
 |---|---|---|
 | **H1 - Core Flow Simplicity** | ❌ **Not met.** All 3 struggled, and the timing target was missed | All 5 tested participants improved on V1, and the timing target was met |
-| **H2 - Home Screen Clarity** | ❌ **Not met.** 0 of 3 recognised the card as the entry point | Clear improvement: nobody struggled to start a transfer |
+| **H2 - Home Screen Clarity** | ❌ **Not met.** All 3 struggled to find how to start a transfer on the Home screen | Clear improvement: nobody struggled to start a transfer |
 | **H3 - Trustworthiness** | Baseline round | Scores improved over V1 |
 | **H4 - Security** | Baseline round | Scores improved over V1 |
 
@@ -102,7 +140,7 @@ In V2, the Home screen opens directly on the card, the available balance and a l
 
 | What changed | Why |
 |---|---|
-| Home shows the card, its balance and a large "Send Money" button | In round 1, nobody realised they had to tap the card first |
+| Home shows the card, its balance and a large "Send Money" button | In round 1, all 3 participants struggled to find how to start a transfer |
 | Card redesigned to look like a real bank card | To make it instantly recognisable |
 | Separate login-method screen removed, straight to PIN | To simplify the flow |
 | Inactive Face ID / fingerprint option removed | It did nothing in the prototype and cluttered the screen |

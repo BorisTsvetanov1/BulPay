@@ -116,8 +116,8 @@ and fewer than 2 participants will question or resist the additional PIN confirm
 
 ## What Testing Taught Me
 
-**Round 1 - V1, 3 participants.** I planned for 6, but the first three all struggled with the Home screen. To send money, 
-they first had to tap the card, and nobody realised it. It felt intuitive to me because I had designed it. 
+**Round 1 - V1, 3 participants.** I planned for 6, but the first three all struggled to find how to start a transfer on the Home screen. 
+The only way was to tap the card. It felt intuitive to me because I had designed it. 
 The timing target was missed. The problem was clear, so I skipped the last three sessions and went straight to V2.
 
 **What I changed.** In V2, the Home screen shows the card, the balance and a large "Send Money" button. 
