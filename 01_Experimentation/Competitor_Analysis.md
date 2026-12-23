@@ -40,3 +40,17 @@ Insights: All competitors offer robust digital banking, but none is tailored to 
 > - BGN was retired on **January 1, 2026** upon Bulgaria's Eurozone accession.
 > - App ratings as of April 2026 — Google Play / App Store.
 
+---
+
+## Sources
+
+- **iCard plans (Standard, Infinite, Metal):** [iCard on the App Store](https://apps.apple.com/bg/app/icard-beyond-a-wallet/id1322347923) and [iCard's card comparison](https://blog.icard.com/how-to-choose-the-best-premium-card-by-icard-a-comparison/)
+- **Revolut founding year:** [Wikipedia](https://en.wikipedia.org/wiki/Revolut)
+- **Revolut plans:** [Revolut Bulgaria](https://www.revolut.com/en-BG/cards/)
+- **DSK Bank ownership (OTP Group):** [DSK Bank](https://dskbank.bg/en/about-us/for-dsk-bank)
+- **UBB founding year and ownership (KBC Group):** [Wikipedia](https://en.wikipedia.org/wiki/United_Bulgarian_Bank)
+- **UBB as market leader by assets:** [Economic.bg, based on BNB data for 2025](https://www.economic.bg/bg/a/view/naj-golemite-banki-po-aktivi-2026) (in Bulgarian)
+- **UBB signing via Evrotrust:** [Evrotrust](https://evrotrust.com/blog/a-new-customer-of-ubb-bank-goes-through-a-fully-remote-identification-and-opens-an-account-digitally-in-less-than-11-minutes-thanks-to-the-integration-with-evrotrust)
+- **Euro adoption on 1 January 2026:** [European Central Bank](https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html)
+- **End of BLINK in BGN:** [Investbank](https://ibank.bg/en/news/important-information-regarding-payments-as-of-01-01-2026)
+- **SEPA Instant deadline for banks:** [Regulation (EU) 2024/886](https://lawplayer.com/eu/act/32024R0886)

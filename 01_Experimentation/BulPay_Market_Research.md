@@ -93,8 +93,8 @@ A defining characteristic of BulPay's opportunity is the extent to which cash pe
 
 ### 2.5 Bulgaria-Specific Economic Context
 
-- Bulgaria has the lowest average income in the EU, making high bank fees proportionally more painful for lower-income users.
-- Median monthly salary: **€1,020**. Minimum wage: **€620**.
+- Bulgaria has the lowest average income in the EU, making high bank fees proportionally more painful for lower-income users. *Source: [Eurostat average full-time salary for 2025, via BTA](https://www.bta.bg/en/news/economy/1241426-average-annual-salary-in-bulgaria-grows-by-5-3-in-2025-to-eur-16-201-but-remain).*
+- Median monthly salary: **€1,020**. Minimum wage: **€620**. *Source for the minimum wage: [BTA](https://www.bta.bg/en/news/bulgaria/1036420-minimum-wage-rises-to-eur-620-20-poverty-line-up).*
 - For George — a cashier on a low income sending money weekly to family members — a fee of even 50 cents per transaction accumulates meaningfully over a month.
 - Cultural trust in financial institutions is historically tied to local, physical presence. Foreign-registered fintech companies face an inherent trust deficit with this demographic.
 
@@ -228,7 +228,7 @@ Revolut, despite its low fees, is experienced as a foreign product by older Bulg
 
 #### Absence of Local Trust
 
-Trust, in this context, is not abstract. It is the concrete certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — a chatbot first, then in-app chat, with no local branches — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
+Trust, in this context, is not abstract. It is the concrete certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — a chatbot whose Bulgarian is far from perfect, then in-app chat, with no local branches — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
 
 #### Feature Overload
 
@@ -288,7 +288,7 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 - Dominant neobank in Bulgaria with strong adoption among the 18–40 urban demographic.
 - Low fees, wide feature set, good app stability.
-- **Key weakness for BulPay's target segment:** support that starts with a chatbot, no local branches, complex onboarding, and a feature set that overwhelms non-tech-savvy users.
+- **Key weakness for BulPay's target segment:** support that starts with a chatbot whose Bulgarian is far from perfect, no local branches, complex onboarding, and a feature set that overwhelms non-tech-savvy users.
 - Research finding: Several interview participants use Revolut for small payments but remain on their local bank for anything they consider *'serious'* — a clear signal of limited trust penetration in this segment.
 
 #### Wise (TransferWise)
@@ -330,7 +330,7 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 - **Minimum initial capital:** €50,000 for payment institutions offering P2P transfer and card-linked services *(exact threshold depends on service scope; confirm with BNB pre-submission)*.
 - **Fit and proper test** for directors and key function holders: BNB will assess the integrity, competence, and financial soundness of management.
 - **Operational resilience plan:** BulPay must demonstrate robust IT systems, business continuity plans, and fraud detection capabilities.
-- **Safeguarding of client funds:** user funds must be held in a segregated account at a regulated credit institution or covered by an appropriate insurance policy.
+- **Safeguarding of client funds:** user funds must be held in a segregated account at a regulated credit institution or covered by an appropriate insurance policy. *Source: [PSD2, Article 10](https://www.legislation.gov.uk/eudr/2015/2366/article/10/data.html).*
 - **Submission documentation** includes: a business plan (3-year financial projections), AML/CFT policy, security policy, and outsourcing arrangements.
 
 #### Timeline Estimate
@@ -343,6 +343,9 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 | **Total to license**       | **Target: 6–8 months from start of preparation** |
 
 
+*Source for the 3-month statutory review: [Payment Services and Payment Systems Act (ZPUPPS)](https://csd-bg.bg/resources/docfiles/ZAKON_za_platejnite_uslugi_i_platejnite_sistemi.pdf), Article 11 (in Bulgarian).*
+
+
 ---
 
 ### 6.2 PSD2 — EU Payment Services Directive (Second)
@@ -351,8 +354,8 @@ As a Bulgarian PI operating under PSD2, BulPay must comply with the following ob
 
 - **Strong Customer Authentication (SCA):** all payment transactions above €30 must be authenticated using at least two independent factors (e.g. PIN + device possession). BulPay's Phase 2 biometric login (Face ID / Touch ID) directly satisfies this requirement.
 - **Secure communication:** all data exchange between BulPay and card networks or banks must use TLS 1.2+ encryption.
-- **Transparency on fees:** PSD2 Article 45 requires that payment service providers give users clear, prior information on all applicable fees before execution. BulPay's transparent fee display feature is a direct compliance mechanism.
-- **Liability for unauthorised transactions:** if a user reports an unauthorised payment within 13 months, BulPay must refund the full amount unless gross negligence is proven.
+- **Transparency on fees:** PSD2 Article 45 requires that payment service providers give users clear, prior information on all applicable fees before execution. BulPay's transparent fee display feature is a direct compliance mechanism. *Source: PSD2, [Article 44](https://www.legislation.gov.uk/eudr/2015/2366/article/44/data.html) and [Article 45](https://www.legislation.gov.uk/eudr/2015/2366/article/45/data.html).*
+- **Liability for unauthorised transactions:** if a user reports an unauthorised payment within 13 months, BulPay must refund the full amount unless gross negligence is proven. *Source: PSD2, [Article 71](https://www.legislation.gov.uk/eudr/2015/2366/article/71/data.html) and [Article 74](https://www.legislation.gov.uk/eudr/2015/2366/article/74/data.html).*
 
 ---
 
@@ -383,7 +386,7 @@ Under the Bulgarian Measures Against Money Laundering Act (ZMIP, transposing AML
 Bulgaria's Consumer Protection Act and the EU's Consumer Rights Directive create specific obligations relevant to BulPay's target demographic:
 
 - Pre-contractual information must be provided in **clear, plain language** (no jargon) — directly aligned with BulPay's design principles.
-- **14-day cooling-off period** for distance financial services contracts.
+- **14-day cooling-off period** for distance financial services contracts. *Source: [Directive (EU) 2023/2673](https://lawplayer.com/eu/act/32023L2673), Article 16b.*
 - **Complaints handling:** BulPay must have a documented, accessible complaints procedure. For the 45+ segment, a phone-based channel is both a regulatory best practice and a product necessity.
 
 ---

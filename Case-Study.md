@@ -11,9 +11,9 @@
 Older, low-income Bulgarian adults are stuck between two bad options. 
 Local bank apps are confusing, crash-prone, and charge fees that eat 
 into tight budgets. Neobanks like Revolut are cheaper, but they feel 
-foreign, their support starts with a chatbot, and they have no local 
-branches where someone can help face to face. They were never designed 
-for someone who learned to bank at a physical branch.
+foreign, their support starts with a chatbot whose Bulgarian is far 
+from perfect, and they have no local branches where someone can help 
+face to face. They were never designed for someone who learned to bank at a physical branch.
 
 The result: people avoid digital payments entirely, pay utility bills 
 in cash to dodge fees, and check their balance every other day out 
