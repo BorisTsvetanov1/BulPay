@@ -2516,9 +2516,8 @@ function drawNSMBullet(value) {
     <rect x="${x(3)}" y="${BAR_Y}" width="${x(MAX) - x(3)}" height="${BAR_H}" fill="rgba(22,163,74,0.12)"  rx="0 3 3 0"/>
     <line x1="${x(2)}" y1="${BAR_Y}" x2="${x(2)}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.09)" stroke-width="1"/>
     <line x1="${x(3)}" y1="${BAR_Y}" x2="${x(3)}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.09)" stroke-width="1"/>
-    <line x1="${x(3)}" y1="${BAR_Y-3}" x2="${x(3)}" y2="${BAR_Y+BAR_H+3}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3,3"/>
-    <text x="${x(4)}" y="13" text-anchor="middle" font-size="9" fill="#2563EB" font-family="Roboto,sans-serif" font-weight="600">Target</text>
-    <line x1="${x(4)}" y1="${BAR_Y-3}" x2="${x(4)}" y2="${BAR_Y+BAR_H+3}" stroke="#2563EB" stroke-width="2" stroke-dasharray="4,3"/>
+    <text x="${x(3)}" y="13" text-anchor="middle" font-size="9" fill="#2563EB" font-family="Roboto,sans-serif" font-weight="600">Target</text>
+    <line x1="${x(3)}" y1="${BAR_Y-3}" x2="${x(3)}" y2="${BAR_Y+BAR_H+3}" stroke="#2563EB" stroke-width="2" stroke-dasharray="4,3"/>
     ${[0,1,2,3,4,5].map(v=>`<text x="${x(v)}" y="${BAR_Y+BAR_H+12}" text-anchor="middle" font-size="10" fill="#64748B" font-family="Roboto,sans-serif">${v}</text>`).join('')}
     <polygon points="${needle},${BAR_Y-1} ${needle-5},${BAR_Y-10} ${needle+5},${BAR_Y-10}" fill="${nc}"/>
     <line x1="${needle}" y1="${BAR_Y}" x2="${needle}" y2="${BAR_Y+BAR_H}" stroke="${nc}" stroke-width="2.5"/>
@@ -3939,7 +3938,7 @@ function renderExecStrip(filteredSessions, filteredUsers) {
   document.getElementById('ex-nsm-hero').textContent = nsmOverall.toFixed(2);
   const nsmCls = nsmOverall < 2 ? 'exec-badge-down' : nsmOverall < 3 ? 'exec-badge-warn' : 'exec-badge-up';
   const nsmLbl = nsmOverall < 2 ? 'Poor' : nsmOverall < 3 ? 'Acceptable' : 'Good';
-  const nsmTargetHint = ` <span class="exec-badge exec-badge-flat">Target: 4</span>`;
+  const nsmTargetHint = ` <span class="exec-badge exec-badge-flat">Target: 3</span>`;
   document.getElementById('ex-nsm-badge').innerHTML = `<span class="exec-badge ${nsmCls}">${nsmLbl}</span>${nsmTargetHint}`;
 
   /* ── 4. D30 Retention ── */
