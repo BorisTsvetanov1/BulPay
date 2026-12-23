@@ -2997,9 +2997,9 @@ function renderUnitEconomics(filteredSessions, filteredUsers) {
   }
   document.getElementById('gm-hero').textContent = fmtPct(gmM.pct, 1);
   document.getElementById('gm-sub').textContent =
-    `€${gmM.avgFee.toFixed(2)} avg fee − €${gmM.avgCost.toFixed(2)} avg cost · txn mix`;
+    `€${gmM.avgFee.toFixed(2)} avg fee − €${gmM.avgCost.toFixed(2)} avg cost${state.paymentType === 'all' ? ' · all\u00a0payment\u00a0types' : ''}`;
   const gmCls = gmM.pct >= 0.82 ? 'delta-up' : gmM.pct >= 0.70 ? 'delta-flat' : 'delta-down';
-  const gmLbl = gmM.pct >= 0.82 ? 'Healthy' : gmM.pct >= 0.70 ? 'Watch mix' : 'Tight';
+  const gmLbl = gmM.pct >= 0.82 ? 'Healthy' : gmM.pct >= 0.70 ? 'Fair' : 'Tight';
   gmBadge.innerHTML = `<span class="delta ${gmCls}">${gmLbl}</span>`;
 }
 
