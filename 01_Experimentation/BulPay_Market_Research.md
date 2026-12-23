@@ -197,7 +197,7 @@ Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for e
 | **UI/UX Quality**     | Cluttered             | Cluttered | Cluttered    | Modern / complex | **Simple & clear**     |
 | **Designed for 45+**  | ✗                     | ✗         | ✗            | ✗                | **✓**                  |
 | **Local Trust**       | High                  | High      | High         | Low              | **High**               |
-| **Bulgarian Support** | Limited               | Limited   | Limited      | None             | **Full**               |
+| **Bulgarian Support** | Limited               | Limited   | Limited      | Chatbot first    | **Full**               |
 | **Crash-prone**       | Yes                   | Yes       | Yes          | Rarely           | **No**                 |
 | **Card Aggregation**  | No                    | No        | No           | Partial          | **Yes (core feature)** |
 
@@ -224,11 +224,11 @@ None of the major Bulgarian bank apps have been meaningfully updated with access
 
 #### Complexity & Foreign Identity
 
-Revolut, despite its low fees, is experienced as a foreign product by older Bulgarians. The onboarding process — KYC with document scanning, multiple verification steps, English-first interfaces — creates immediate friction for users who are not digitally confident. The product was designed for urban millennials in Western Europe. It shows.
+Revolut, despite its low fees, is experienced as a foreign product by older Bulgarians. The onboarding process — KYC with document scanning and multiple verification steps — creates immediate friction for users who are not digitally confident. The product was designed for urban millennials in Western Europe. It shows.
 
 #### Absence of Local Trust
 
-Trust, in this context, is not abstract. It is the concrete certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — international chat, limited Bulgarian content — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
+Trust, in this context, is not abstract. It is the concrete certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — a chatbot first, then in-app chat, with no local branches — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
 
 #### Feature Overload
 
@@ -288,7 +288,7 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 - Dominant neobank in Bulgaria with strong adoption among the 18–40 urban demographic.
 - Low fees, wide feature set, good app stability.
-- **Key weakness for BulPay's target segment:** no Bulgarian-language primary support, no physical presence, complex onboarding, and a feature set that overwhelms non-tech-savvy users.
+- **Key weakness for BulPay's target segment:** support that starts with a chatbot, no local branches, complex onboarding, and a feature set that overwhelms non-tech-savvy users.
 - Research finding: Several interview participants use Revolut for small payments but remain on their local bank for anything they consider *'serious'* — a clear signal of limited trust penetration in this segment.
 
 #### Wise (TransferWise)
@@ -596,7 +596,7 @@ Every significant risk facing BulPay has been identified, classified by severity
 | Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow validated by usability tests      |
 | Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, lower fees, and purpose-built UX remain differentiators                     |
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |
-| Revolut launches Bulgarian-language support             | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
+| Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
 | Data breach / cybersecurity incident                    | Technical   | 🟡 **MED**  | PCI-DSS compliance; E2E encryption; regular pen-testing; incident response plan                    |
 | Customer support cost overruns at scale                 | Operational | 🟢 **LOW**  | Tiered support model; Bulgarian-language FAQ; hire support staff in Phase 2                        |
 | Regulatory changes (PSD3, DORA)                         | Regulatory  | 🟢 **LOW**  | Active regulatory monitoring; modular compliance architecture                                      |
