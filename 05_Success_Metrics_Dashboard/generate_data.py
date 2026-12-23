@@ -99,6 +99,8 @@ def completed_send_economics(sdt, payment_type, amount_eur, sid_nonce):
     var_cost = max(0.06, var_cost)
     if var_cost >= fee:
         var_cost = round(fee * 0.33, 2)
+    if payment_type == 'p2p':
+        fee = 0.0   # transfers between BulPay users are free; the processing cost remains
     return fee, var_cost
 
 # ── Utility functions ─────────────────────────────────────────────────────────

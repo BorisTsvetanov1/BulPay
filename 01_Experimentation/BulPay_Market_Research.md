@@ -310,7 +310,9 @@ When mapping the competitive landscape on two axes — ease of use for 45+ and l
 
 BulPay Positioning Map
 
-![BulPay positioning map — trust vs. UX complexity](positioning_map.png)
+![BulPay positioning map — local trust vs. ease of use for Bulgarians aged 45+](positioning_map.png)
+
+*Positions are my own assessment, based on the 10 user interviews and the competitor research. BulPay is shown at its target position.*
 
 > *BulPay's target position — High Local Trust + Simple UX — is currently unoccupied by any player in the market.*
 

@@ -1714,7 +1714,7 @@ function completedSends(sessions) {
 /** Fallback when CSV omits per-txn economics (older data). */
 function sessionFeeEur(s) {
   const v = parseFloat(s.fee_eur);
-  return Number.isFinite(v) && v > 0 ? v : BULPAY_FEE_EUR;
+  return Number.isFinite(v) && v >= 0 ? v : BULPAY_FEE_EUR;
 }
 function sessionVarCostEur(s) {
   const v = parseFloat(s.variable_cost_eur);
@@ -1850,7 +1850,7 @@ function computeCohortRetention() {
         let ty = cy, tm = cmo + offset;
         if (tm > 12) { ty++; tm -= 12; }
         const targetStart = new Date(ty, tm - 1, 1);
-        if (targetStart > DATASET_END) return null;
+        if (targetStart >= DATASET_END) return null;
         if (!cohortUsers.length) return null;
         const retained = cohortUsers.filter(u => {
           const uSess = sessByUser[u.user_id] || [];
@@ -2374,7 +2374,7 @@ function countBarAxisMax(values, step = 50, minMax = 50) {
   return Math.max(minMax, Math.ceil(m / step) * step);
 }
 
-function deltaBadge(cur, prev, higherGood = true, isEur = false) {
+function deltaBadge(cur, prev, higherGood = true, isEur = false, eurDigits = 0) {
   if (prev == null || isNaN(prev)) return '';
   if (prev === 0) return (cur === 0 || Object.is(cur, -0))
     ? '<span class="delta delta-flat">— 0%</span>' : '';
@@ -2383,7 +2383,7 @@ function deltaBadge(cur, prev, higherGood = true, isEur = false) {
   const pos = pct >= 0, good = higherGood ? pos : !pos;
   const cls = good ? 'delta-up' : 'delta-down', arrow = pos ? '▲' : '▼';
   const label = isEur
-    ? `${pos?'+':''}${fmtEur(delta,0)} (${pos?'+':''}${pct.toFixed(1)}%)`
+    ? `${pos?'+':''}${fmtEur(delta,eurDigits)} (${pos?'+':''}${pct.toFixed(1)}%)`
     : `${pos?'+':''}${pct.toFixed(1)}%`;
   return `<span class="delta ${cls}">${arrow} ${label}</span>`;
 }
@@ -2813,12 +2813,14 @@ function renderFinancialPerformance(filteredSessions, filteredUsers) {
     document.getElementById('atv-delta').innerHTML = deltaBadge(computeATV(secondHalf), computeATV(firstHalf), true, true);
     document.getElementById('rev-delta').innerHTML = deltaBadge(computeRevenue(secondHalf), computeRevenue(firstHalf), true, true);
 
-    const mauSetFirst = new Set(), mauSetSecond = new Set();
-    firstHalf.forEach(s => mauSetFirst.add(s.user_id));
-    secondHalf.forEach(s => mauSetSecond.add(s.user_id));
-    const arpuFirst = mauSetFirst.size > 0 ? computeRevenue(firstHalf) / mauSetFirst.size : 0;
-    const arpuSecond = mauSetSecond.size > 0 ? computeRevenue(secondHalf) / mauSetSecond.size : 0;
-    document.getElementById('arpu-delta').innerHTML = deltaBadge(arpuSecond, arpuFirst, true, true);
+    /* Monthly ARPU per half: revenue ÷ user-months, the same basis as the hero number */
+    const userMonths = sessions => new Set(sessions.map(s => {
+      const d = parseDate(s.started_at);
+      return `${s.user_id}|${d.getFullYear()}-${d.getMonth()}`;
+    })).size;
+    const arpuFirst  = computeARPU(computeRevenue(firstHalf),  userMonths(firstHalf));
+    const arpuSecond = computeARPU(computeRevenue(secondHalf), userMonths(secondHalf));
+    document.getElementById('arpu-delta').innerHTML = deltaBadge(arpuSecond, arpuFirst, true, true, 2);
   }
 
   /* Sparkline data */
@@ -2986,10 +2988,16 @@ function renderUnitEconomics(filteredSessions, filteredUsers) {
   } else {
     document.getElementById('rpau-delta').innerHTML = '';
   }
+  const gmBadge = document.getElementById('gm-badge');
+  if (gmM.avgFee === 0) {   /* e.g. P2P only: free for users, so there is no margin to show */
+    document.getElementById('gm-hero').textContent = '—';
+    document.getElementById('gm-sub').textContent = `Free for users · €${gmM.avgCost.toFixed(2)} avg cost`;
+    gmBadge.innerHTML = '';
+    return;
+  }
   document.getElementById('gm-hero').textContent = fmtPct(gmM.pct, 1);
   document.getElementById('gm-sub').textContent =
     `€${gmM.avgFee.toFixed(2)} avg fee − €${gmM.avgCost.toFixed(2)} avg cost · txn mix`;
-  const gmBadge = document.getElementById('gm-badge');
   const gmCls = gmM.pct >= 0.82 ? 'delta-up' : gmM.pct >= 0.70 ? 'delta-flat' : 'delta-down';
   const gmLbl = gmM.pct >= 0.82 ? 'Healthy' : gmM.pct >= 0.70 ? 'Watch mix' : 'Tight';
   gmBadge.innerHTML = `<span class="delta ${gmCls}">${gmLbl}</span>`;
