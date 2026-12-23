@@ -282,13 +282,20 @@
         billing:'ul. Vitosha 12, Sofia 1000, Bulgaria',
         bal:5200.00, grad:'g2',
       },
+      {
+        id:'c2', name:'UniCredit VISA', last4:'7216', pan:'4000123456787216',
+        holder:'Maria Ivanova', exp:'09/27', cvv:'318',
+        billing:'ul. Vitosha 12, Sofia 1000, Bulgaria',
+        bal:1340.50, grad:'g3',
+      },
     ];
 
     const SEED_TX = [
       { id:'t1', cid:'c1', who:'Andrea Lopez',     ini:'AL', amt:35,   dir:'out', date:'2026-01-14', st:'Completed' },
       { id:'t2', cid:'c1', who:'Boris Tsvetanov',     ini:'BT', amt:120,   dir:'in', date:'2025-12-22', st:'Completed' },
       { id:'t3', cid:'c1', who:'Benjamin Parker',       ini:'BP', amt:24.50,   dir:'out', date:'2026-01-03', st:'Completed' },
-
+      { id:'t4', cid:'c2', who:'Benjamin Parker',       ini:'BP', amt:60,   dir:'in', date:'2026-01-09', st:'Completed' },
+      { id:'t5', cid:'c2', who:'Andrea Lopez',     ini:'AL', amt:18.50,   dir:'out', date:'2025-12-30', st:'Completed' },
     ];
 
     const RECIPIENTS = [
@@ -396,7 +403,8 @@
         moneyReceived:'Money received', moneySent:'Money sent',
         close:'Close',
         availableBalance:'Available balance',
-        cardSecuredByBulPay:'Your DSK Bank card, secured by BulPay',
+        cardSecuredByBulPay:'Your {bank} card, secured by BulPay',
+        bankDsk:'DSK Bank', bankUniCredit:'UniCredit',
         sendingFrom:'Sending from',
         chooseRecipient:'Choose Recipient',
         searchNameOrNumber:'Search name or number\u2026',
@@ -508,7 +516,7 @@
         hFaq6A:'BulPay uses 256-bit bank-grade encryption and is fully compliant with EU PSD2 and GDPR requirements.',
         /* ── Legal sheets ── */
         lTermsTitle:'Terms & Conditions',
-        lTermsBody:'BulPay is a digital wallet service operated by BulPay AD, registered in Bulgaria (UIC 201845623). We are licensed and regulated by the Bulgarian National Bank (BNB) and operate under the EU Payment Services Directive (PSD2).\n\nBy using BulPay you agree to our full Terms of Service. You must be 18 or older to use this service. We reserve the right to suspend accounts that violate our policies.\n\nFor the complete Terms of Service please visit bulpay.bg/terms or contact us at legal@bulpay.bg.',
+        lTermsBody:'Demo text, not a real service: BulPay is a digital wallet service operated by BulPay AD, registered in Bulgaria (UIC 201845623). We are licensed and regulated by the Bulgarian National Bank (BNB) and operate under the EU Payment Services Directive (PSD2).\n\nBy using BulPay you agree to our full Terms of Service. You must be 18 or older to use this service. We reserve the right to suspend accounts that violate our policies.\n\nFor the complete Terms of Service please visit bulpay.bg/terms or contact us at legal@bulpay.bg.',
         lPrivacyTitle:'Privacy Policy',
         lPrivacyBody:'BulPay processes your personal data in accordance with the General Data Protection Regulation (GDPR — EU 2016/679). We collect only the data necessary to provide wallet services and comply with anti-money laundering (AML) regulations.\n\nYour rights include: access, rectification, erasure ("right to be forgotten"), data portability, and the right to object to processing.\n\nData Protection Officer: dpo@bulpay.bg\n\nFull policy: bulpay.bg/privacy',
         lFeesTitle:'Fees & Limits',
@@ -547,7 +555,8 @@
         moneyReceived:'Получени пари', moneySent:'Изпратени пари',
         close:'Затвори',
         availableBalance:'Наличен баланс',
-        cardSecuredByBulPay:'Вашата ДСК карта, защитена от BulPay',
+        cardSecuredByBulPay:'Вашата {bank} карта, защитена от BulPay',
+        bankDsk:'ДСК', bankUniCredit:'УниКредит',
         sendingFrom:'Изпращане от',
         chooseRecipient:'Изберете получател',
         searchNameOrNumber:'Търси по име или номер\u2026',
@@ -659,7 +668,7 @@
         hFaq6A:'BulPay използва 256-битово банково криптиране и е изцяло съвместим с изискванията на EU PSD2 и GDPR.',
         /* ── Правни листове ── */
         lTermsTitle:'Общи условия',
-        lTermsBody:'BulPay е услуга за цифров портфейл, управлявана от BulPay АД, регистрирано в България с ЕИК 201845623. Дружеството е лицензирано и регулирано от Българската народна банка (БНБ) и работи съгласно Директивата на ЕС за платежни услуги (PSD2).\n\nС използването на BulPay приемате нашите Общи условия. Трябва да сте навършили 18 години. Запазваме си правото да спираме акаунти, нарушаващи правилата ни.\n\nПълни Общи условия: bulpay.bg/terms  ·  legal@bulpay.bg',
+        lTermsBody:'Демонстрационен текст, не е реална услуга: BulPay е услуга за цифров портфейл, управлявана от BulPay АД, регистрирано в България с ЕИК 201845623. Дружеството е лицензирано и регулирано от Българската народна банка (БНБ) и работи съгласно Директивата на ЕС за платежни услуги (PSD2).\n\nС използването на BulPay приемате нашите Общи условия. Трябва да сте навършили 18 години. Запазваме си правото да спираме акаунти, нарушаващи правилата ни.\n\nПълни Общи условия: bulpay.bg/terms  ·  legal@bulpay.bg',
         lPrivacyTitle:'Политика за поверителност',
         lPrivacyBody:'BulPay обработва вашите лични данни в съответствие с Общия регламент за защита на данните (GDPR — EU 2016/679). Събираме само данните, необходими за предоставяне на услугата и спазване на приложимото законодателство.\n\nВашите права включват: достъп, коригиране, изтриване, преносимост на данни и право на възражение срещу обработката.\n\nДлъжностно лице по защита на данните: dpo@bulpay.bg\n\nПълна политика: bulpay.bg/privacy',
         lFeesTitle:'Такси и лимити',
@@ -762,6 +771,12 @@
     const bankDisplayName = (name) => {
       const n = (name || '').replace(/\s*(VISA|Mastercard|MC)\s*/gi, '').trim();
       return n === 'DSK' ? 'DSK Bank' : (n || 'Bank');
+    };
+    const BANK_LABEL_KEYS = { 'DSK Bank':'bankDsk', 'UniCredit':'bankUniCredit' };
+    const securedByLabel = (t, card) => {
+      const bank = bankDisplayName(card.name);
+      const key  = BANK_LABEL_KEYS[bank];
+      return t('cardSecuredByBulPay').replace('{bank}', key ? t(key) : bank);
     };
     /* Snowflake positions (% from left, % from top) */
     const FLAKES = [
@@ -2147,7 +2162,7 @@
               </span>
               <div style={{ width:32, height:2, borderRadius:2, background:C.border, margin:'6px 0 4px' }} />
               <span style={{ fontSize:16, color:C.txtMuted, fontWeight:W.regular, lineHeight:1.5, textAlign:'center' }}>
-                {t('cardSecuredByBulPay')}
+                {securedByLabel(t, card)}
               </span>
             </div>
 
@@ -4002,7 +4017,7 @@
               </span>
               <div style={{ width:32, height:2, borderRadius:2, background:C.border, margin:'6px 0 4px' }} />
               <span style={{ fontSize:16, color:C.txtMuted, fontWeight:W.regular, lineHeight:1.5, textAlign:'center' }}>
-                {t('cardSecuredByBulPay')}
+                {securedByLabel(t, activeCard)}
               </span>
             </div>
 
