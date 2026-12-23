@@ -276,7 +276,7 @@ BulPay operates in a market with well-established incumbents but no direct compe
 #### DSK Bank
 
 - State-linked heritage gives DSK particular credibility with older Bulgarians who associate it with a long-standing, stable institution.
-- Digital transformation has been slower than competitors.
+- Digital transformation has been slower than competitors such as Revolut.
 - High local trust, poor digital experience — same structural problem as peers.
 
 ---
