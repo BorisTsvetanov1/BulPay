@@ -54,7 +54,10 @@ Primary research conducted with 10 participants from the target segment confirme
 
 Bulgaria sits at a fascinating crossroads: a European Union member state with high smartphone penetration but one of the lowest digital payment adoption rates in the EU. This lag is not a sign of a failed market — it is a sign of an untapped one.
 
-- **TBD** — Digital payments market in Bulgaria (transaction volume, CAGR projections). *Source: BNB Annual Payments Report / Eurostat.*
+- **Card payments keep growing.** BORICA processed 457.1 million ATM and POS payments in 2025, worth about €20.2 billion. That is 16% more payments and 13.1% more value than in 2024. *Source: [BNB Annual Report 2025](https://www.bnb.bg/bnbweb/groups/public/documents/bnb_publication/anual_report_2025_en.pdf), p. 16.*
+- **Instant transfers are growing even faster.** Bulgarians and businesses made 35.2 million instant transfers in levs in 2025, up 56% on 2024. *Source: same report, p. 16.*
+- **Most people still don't bank online.** 31.3% of Bulgarians aged 16-74 used internet banking in 2024. In 2025, every Bulgarian region was still below 50%, compared with an EU average of 69.7%. *Sources: Eurostat, [tin00099](https://db.nomics.world/Eurostat/tin00099) and [regional statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Digital_society_statistics_at_regional_level).*
+- **Sending money to other people is still mostly done in cash.** Cash made up 58% of person-to-person payments in Bulgaria in 2026, compared with 44% across the euro area. *Source: [ECB SPACE study 2026](https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2026.fr.html), section 2.5.*
 - Bulgaria consistently ranks among the bottom three EU member states in cashless payment adoption.
 - Cash remains the dominant payment method, particularly for utility bills and everyday transfers between individuals.
 - The National Bank of Bulgaria (BNB) has noted a gradual but steady increase in card-based and mobile payment usage post-2020, accelerated by COVID-19 contactless payment adoption.
