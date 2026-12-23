@@ -495,6 +495,12 @@ The usability tests covered four hypotheses, with pass marks based on a group of
 
 ---
 
+### 7.6 Business Model (Assumptions to Test)
+
+Sending money stays free, because fees are one of this audience's main pain points. BulPay could earn from utility companies and shops that receive payments, and later from users who opt in to a subscription tier with extra features. I focused this MVP on the user problem first, so the next step would be to test whether businesses would pay.
+
+---
+
 ## 8. Go-to-Market Strategy
 
 BulPay's go-to-market strategy must be fundamentally different from a standard fintech launch. The 45+ Bulgarian tech-shy user does not scroll LinkedIn, does not respond to digital ads, and does not browse the App Store looking for payment alternatives. They must be reached where they already are — physically, socially, and emotionally.
