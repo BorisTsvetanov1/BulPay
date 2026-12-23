@@ -673,7 +673,7 @@ Based on research, the MVP must contain **exactly the following and nothing more
 
 | Timeline         | Milestone                                                                            |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| **Months 1–2**   | Complete usability testing → iterate prototype → begin BNB licensing preparation.    |
+| **Months 1–2**   | Test V3 with users → iterate prototype → begin BNB licensing preparation.            |
 | **Months 3–4**   | Build production MVP → close seed round → hire compliance officer + 1 support agent. |
 | **Months 5–6**   | Soft launch in Sofia (200–500 users) via family referral and community partnerships. |
 | **Months 7–9**   | Analyse Phase 1 metrics → iterate on retention → launch subscription tier.           |
@@ -693,4 +693,4 @@ BulPay should be **stopped or paused** if any of the following is true:
 
 ---
 
-*BulPay · Prepared by Boris Tsvetanov · April 2026 (updated December 2026) · Confidential*
+*BulPay · Prepared by Boris Tsvetanov · April 2026 (updated December 2026)*

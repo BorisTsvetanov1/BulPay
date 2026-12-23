@@ -22,7 +22,7 @@ Rebuilt using insights from V1 usability testing. Focus: addressing friction and
 
 Latest prototype — this is the **current, final** interactive version aligned with the portfolio landing page. It incorporates further refinement after earlier testing rounds and a new card swiping functionality.
 
-👉 [Open V3 (portfolio / latest)](https://boristsvetanov1.github.io/BulPay/)  
+👉 [Open the home page](https://boristsvetanov1.github.io/BulPay/)  
 👉 [Open V3 (versioned path)](https://boristsvetanov1.github.io/BulPay/03_Prototype/v3/)
 
 ## What changed between versions
