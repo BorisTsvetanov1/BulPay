@@ -58,14 +58,14 @@ fast payments, and the psychological safety of a Bulgarian-branded app
 with easy to reach local support.
 
 **What the interviews revealed:** my assumptions held except for one. Speed 
-was not among the core frustrations of my targeted audience. **But Fees and Anxiety were.** 
-Users  feel stressed and confused when dealing with digital payments, and they highly dislike local bank's high fees. Speed matters for them, but it's not the biggest priority.
+was not among the core frustrations of my targeted audience. **Fees and anxiety were.** 
+Users feel stressed and confused when dealing with digital payments, and they highly dislike local banks' high fees. Speed matters for them, but it's not the biggest priority.
 
 This shifted BulPay's core promise from *"simple fast payments"* to 
 **"simple, stress-free payments."**
 
 Once I completed the interviews I gathered all my insights to define the patterns and similarities among my target audience.
-This led me to create my User Persona: George, a 53-years old cashier 
+This led me to create my User Persona: George, a 53-year-old cashier 
 from Sofia - who grounds every design decision that followed.
 
 📄 *See:* [User_Persona.md](01_Experimentation/User_Persona.md)
@@ -82,7 +82,7 @@ to make George feel safe.
 I moved through two design phases:
 
 - **Lo-fi wireframes in Balsamiq** — mapped the core flow and logic at first, then added a few extra screens such as login and "add new card" functionality to give the prototype a more complete look.
-- **Hi-fi wireframes in Figma** — here I focused on design mentality, thinking about the font size (bigger is better)
+- **Hi-fi wireframes in Figma** — here I focused on design mentality, thinking about the font size (bigger is better),
 clear button labels with no jargon, clear confirmation screens, and a choice of colors that feel trustworthy rather than flashy.
 
 I then used **Cursor AI** to turn the designs into a clickable 

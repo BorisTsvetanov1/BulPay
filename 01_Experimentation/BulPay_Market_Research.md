@@ -7,10 +7,10 @@
 > **Disclaimer:** This is a demo market research paper.
 
 
-| Field           | Details         |
-| --------------- | --------------- |
-| **Prepared by** | Boris Tsvetanov |
-| **Date**        | April 2026      |
+| Field           | Details                            |
+| --------------- | ---------------------------------- |
+| **Prepared by** | Boris Tsvetanov                    |
+| **Date**        | April 2026 (updated December 2026) |
 
 
 ---
@@ -57,7 +57,7 @@ Bulgaria sits at a fascinating crossroads: a European Union member state with hi
 - **Card payments keep growing.** BORICA processed 457.1 million ATM and POS payments in 2025, worth about €20.2 billion. That is 16% more payments and 13.1% more value than in 2024. *Source: [BNB Annual Report 2025](https://www.bnb.bg/bnbweb/groups/public/documents/bnb_publication/anual_report_2025_en.pdf), p. 16.*
 - **Instant transfers are growing even faster.** Bulgarians and businesses made 35.2 million instant transfers in levs in 2025, up 56% on 2024. *Source: same report, p. 16.*
 - **Most people still don't bank online.** 31.3% of Bulgarians aged 16-74 used internet banking in 2024. In 2025, every Bulgarian region was still below 50%, compared with an EU average of 69.7%. *Sources: Eurostat, [tin00099](https://db.nomics.world/Eurostat/tin00099) and [regional statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Digital_society_statistics_at_regional_level).*
-- **Sending money to other people is still mostly done in cash.** Cash made up 58% of person-to-person payments in Bulgaria in 2026, compared with 44% across the euro area. *Source: [ECB SPACE study 2026](https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2026.fr.html), section 2.5.*
+- **Sending money to other people is still mostly done in cash.** Cash made up 58% of person-to-person payments in Bulgaria in 2026, compared with 44% across the euro area. *Source: [ECB SPACE study 2026](https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2026.en.html), section 2.5.*
 - Bulgaria had the second-lowest internet banking use in the EU in 2025, ahead of only Romania. *Source: Eurostat, [isoc_ci_ac_i](https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=en).*
 - Cash remains the dominant payment method, particularly for utility bills and everyday transfers between individuals.
 - The National Bank of Bulgaria (BNB) has noted a gradual but steady increase in card-based and mobile payment usage post-2020, accelerated by COVID-19 contactless payment adoption.
@@ -685,4 +685,4 @@ BulPay should be **stopped or paused** if any of the following is true:
 
 ---
 
-*BulPay · Prepared by Boris Tsvetanov · April 2026 · Confidential*
+*BulPay · Prepared by Boris Tsvetanov · April 2026 (updated December 2026) · Confidential*

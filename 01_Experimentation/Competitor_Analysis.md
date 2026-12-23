@@ -38,7 +38,6 @@ Insights: All competitors offer robust digital banking, but none is tailored to 
 >
 > - SEPA Instant (SCT Inst) becomes mandatory for Bulgarian banks on **January 1, 2027** and for e-money institutions such as iCard on **April 9, 2027** per EU Instant Payments Regulation.
 > - BGN was retired on **January 1, 2026** upon Bulgaria's Eurozone accession.
-> - App ratings as of April 2026 — Google Play / App Store.
 
 ---
 
