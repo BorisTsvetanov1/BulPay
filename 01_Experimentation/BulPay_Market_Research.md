@@ -58,7 +58,7 @@ Bulgaria sits at a fascinating crossroads: a European Union member state with hi
 - **Instant transfers are growing even faster.** Bulgarians and businesses made 35.2 million instant transfers in levs in 2025, up 56% on 2024. *Source: same report, p. 16.*
 - **Most people still don't bank online.** 31.3% of Bulgarians aged 16-74 used internet banking in 2024. In 2025, every Bulgarian region was still below 50%, compared with an EU average of 69.7%. *Sources: Eurostat, [tin00099](https://db.nomics.world/Eurostat/tin00099) and [regional statistics](https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Digital_society_statistics_at_regional_level).*
 - **Sending money to other people is still mostly done in cash.** Cash made up 58% of person-to-person payments in Bulgaria in 2026, compared with 44% across the euro area. *Source: [ECB SPACE study 2026](https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2026.fr.html), section 2.5.*
-- Bulgaria consistently ranks among the bottom three EU member states in cashless payment adoption.
+- Bulgaria had the second-lowest internet banking use in the EU in 2025, ahead of only Romania. *Source: Eurostat, [isoc_ci_ac_i](https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=en).*
 - Cash remains the dominant payment method, particularly for utility bills and everyday transfers between individuals.
 - The National Bank of Bulgaria (BNB) has noted a gradual but steady increase in card-based and mobile payment usage post-2020, accelerated by COVID-19 contactless payment adoption.
 
@@ -76,7 +76,7 @@ A defining characteristic of BulPay's opportunity is the extent to which cash pe
 
 ### 2.3 Smartphone Penetration Among 45+ Bulgarians
 
-- Smartphone penetration among Bulgarians aged 45–65: approximately **67%**
+- Bulgarians who went online by mobile phone in 2025: **92%** of those aged 45–54 and **82%** of those aged 55–64. *Source: Eurostat, [isoc_ci_dev_i](https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_dev_i/default/table?lang=en).*
 - Android dominates device preference in this demographic, consistent with lower average income levels and established Android ecosystems.
 - App download behaviour is present — the target segment is comfortable downloading applications when nudged by a trusted source (e.g. a family member).
 - The barrier is not installation. It is trust, onboarding clarity, and sustained confidence in using the product.
@@ -85,7 +85,7 @@ A defining characteristic of BulPay's opportunity is the extent to which cash pe
 
 ### 2.4 Internet Banking Adoption by Age Group
 
-- Internet banking adoption rate among Bulgarians aged 45–65: approximately **15%**
+- Bulgarians who used internet banking in 2025: **38%** of those aged 45–54 and **28%** of those aged 55–64. *Source: Eurostat, [isoc_ci_ac_i](https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=en).*
 - Usage of mobile banking apps in the 45+ segment is present but characterised by high anxiety and low frequency beyond balance checks.
 - Many users in this segment rely on their children or younger relatives to set up and explain digital financial services — a strong signal for BulPay's family referral channel strategy.
 
@@ -94,7 +94,7 @@ A defining characteristic of BulPay's opportunity is the extent to which cash pe
 ### 2.5 Bulgaria-Specific Economic Context
 
 - Bulgaria has the lowest average income in the EU, making high bank fees proportionally more painful for lower-income users. *Source: [Eurostat average full-time salary for 2025, via BTA](https://www.bta.bg/en/news/economy/1241426-average-annual-salary-in-bulgaria-grows-by-5-3-in-2025-to-eur-16-201-but-remain).*
-- Median monthly salary: **€1,020**. Minimum wage: **€620**. *Source for the minimum wage: [BTA](https://www.bta.bg/en/news/bulgaria/1036420-minimum-wage-rises-to-eur-620-20-poverty-line-up).*
+- Average full-time salary in 2025: about **€1,350** a month. Minimum wage: **€620**. *Sources: [Eurostat, via BTA](https://www.bta.bg/en/news/economy/1241426-average-annual-salary-in-bulgaria-grows-by-5-3-in-2025-to-eur-16-201-but-remain) for the salary (€16,201 a year) and [BTA](https://www.bta.bg/en/news/bulgaria/1036420-minimum-wage-rises-to-eur-620-20-poverty-line-up) for the minimum wage.*
 - For George — a cashier on a low income sending money weekly to family members — a fee of even 50 cents per transaction accumulates meaningfully over a month.
 - Cultural trust in financial institutions is historically tied to local, physical presence. Foreign-registered fintech companies face an inherent trust deficit with this demographic.
 
@@ -107,7 +107,7 @@ This is the most critical section of the BulPay research. The entire product the
 ### 3.1 Demographic Overview
 
 - Target age range: **45–65 years old.**
-- Population of Bulgarians aged 45–65: **~1.94 million** people, representing **~30% of all Bulgarians.**
+- Population of Bulgarians aged 45–64: **~1.90 million** people, representing **~30% of all Bulgarians.** *Source: [National Statistical Institute](https://www.nsi.bg/en/file/30723/StatBook2025_en.pdf), p. 22.*
 - Primary urban clusters: Sofia, Plovdiv, Varna — cities with sufficient digital infrastructure and higher population density to support early-stage growth.
 - Income level: low-to-middle. Many in skilled manual or service-sector employment (cashiers, healthcare workers, tradespeople, public sector employees).
 - Family structure: typically parents with adult or near-adult children, frequently transferring money for household expenses, tuition, and shared bills.
@@ -262,7 +262,7 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 #### UniCredit Bulbank
 
-- Largest retail bank in Bulgaria by asset size and customer base.
+- Third-largest bank in Bulgaria by assets in 2025, after UBB and DSK. *Source: [Economic.bg](https://www.economic.bg/bg/a/view/naj-golemite-banki-po-aktivi-2026) (in Bulgarian).*
 - Mobile app: available on Android and iOS. Reviews indicate poor UI, frequent crashes, and confusing payment flows.
 - Transfer fees: among the highest in the market.
 - Local trust: very high — physical branch network across Bulgaria provides reassurance.
@@ -270,9 +270,8 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 #### United Bulgarian Bank (UBB)
 
-- Second-tier retail bank with a broad customer base.
+- Largest bank in Bulgaria by assets in 2025, with a broad customer base. *Source: same ranking.*
 - Mobile app experience: similar criticisms to UniCredit — cluttered interface, stability issues, high fees.
-- Notable: UBB has a partnership with postbank branches which expands physical reach. This matters for the older demographic.
 
 #### DSK Bank
 
@@ -327,7 +326,7 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 
 #### Key Licensing Requirements
 
-- **Minimum initial capital:** €50,000 for payment institutions offering P2P transfer and card-linked services *(exact threshold depends on service scope; confirm with BNB pre-submission)*.
+- **Minimum initial capital:** €125,000 for payment institutions offering P2P transfer and card-linked services *(exact threshold depends on service scope; confirm with BNB pre-submission)*. *Source: [PSD2, Article 7](https://www.legislation.gov.uk/eudr/2015/2366/article/7/data.html).*
 - **Fit and proper test** for directors and key function holders: BNB will assess the integrity, competence, and financial soundness of management.
 - **Operational resilience plan:** BulPay must demonstrate robust IT systems, business continuity plans, and fraud detection capabilities.
 - **Safeguarding of client funds:** user funds must be held in a segregated account at a regulated credit institution or covered by an appropriate insurance policy. *Source: [PSD2, Article 10](https://www.legislation.gov.uk/eudr/2015/2366/article/10/data.html).*
@@ -352,7 +351,7 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 
 As a Bulgarian PI operating under PSD2, BulPay must comply with the following obligations:
 
-- **Strong Customer Authentication (SCA):** all payment transactions above €30 must be authenticated using at least two independent factors (e.g. PIN + device possession). BulPay's Phase 2 biometric login (Face ID / Touch ID) directly satisfies this requirement.
+- **Strong Customer Authentication (SCA):** electronic payments must be authenticated using at least two independent factors (e.g. PIN + device possession), with limited exemptions, such as some payments up to €30. BulPay's Phase 2 biometric login (Face ID / Touch ID) directly satisfies this requirement. *Source: [Regulation (EU) 2018/389, Article 16](https://www.legislation.gov.uk/eur/2018/389/article/16/data.html).*
 - **Secure communication:** all data exchange between BulPay and card networks or banks must use TLS 1.2+ encryption.
 - **Transparency on fees:** PSD2 Article 45 requires that payment service providers give users clear, prior information on all applicable fees before execution. BulPay's transparent fee display feature is a direct compliance mechanism. *Source: PSD2, [Article 44](https://www.legislation.gov.uk/eudr/2015/2366/article/44/data.html) and [Article 45](https://www.legislation.gov.uk/eudr/2015/2366/article/45/data.html).*
 - **Liability for unauthorised transactions:** if a user reports an unauthorised payment within 13 months, BulPay must refund the full amount unless gross negligence is proven. *Source: PSD2, [Article 71](https://www.legislation.gov.uk/eudr/2015/2366/article/71/data.html) and [Article 74](https://www.legislation.gov.uk/eudr/2015/2366/article/74/data.html).*
@@ -373,7 +372,7 @@ Under the Bulgarian Measures Against Money Laundering Act (ZMIP, transposing AML
 
 ### 6.4 GDPR — Data Protection
 
-- BulPay processes special-category financial data of EU residents. Full GDPR compliance is mandatory and non-negotiable.
+- BulPay processes sensitive financial data of EU residents. Full GDPR compliance is mandatory and non-negotiable.
 - A **Data Protection Impact Assessment (DPIA)** must be conducted before launch, given the sensitivity of financial transaction data.
 - Users must be given clear, plain-language consent and privacy notices — particularly important for a 45+ audience with lower digital literacy.
 - **Data minimisation:** only collect data strictly necessary for the service.
@@ -629,7 +628,7 @@ This section synthesises the full research into a single, defensible strategic r
 
 ### 10.1 Summary of Key Research Findings
 
-- The 45+ Bulgarian demographic **(~1.94 million people, ~30% of the population)** is underserved by every current digital payment provider, for different but complementary reasons.
+- The 45+ Bulgarian demographic **(~1.90 million people aged 45–64, ~30% of the population)** is underserved by every current digital payment provider, for different but complementary reasons.
 - Traditional banks offer local trust but fail on fees, UX, and stability. Neobanks offer low fees and good UX but fail on local trust and accessibility for this segment.
 - Primary research (10 Mom Test interviews) confirmed that **fees and psychological anxiety** are the two dominant pain points — not speed, as initially hypothesised. This is a direct and important pivot in product direction.
 - Users in this segment are **not digitally incapable — they are digitally anxious.** They use bank apps and Revolut today. The barrier is emotional, not technical.
