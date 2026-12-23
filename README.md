@@ -6,6 +6,13 @@ The product I am creating is called "BulPay" - a digital wallet app aiming to fi
 
 To understand the complete picture of the problem start with the [Case-Study.md](./Case-Study.md).
 
+## Key outcomes
+- **Changed the core promise after 10 user interviews:** from "simple, fast payments" to "simple, stress-free payments", because fees and anxiety mattered more than speed.
+- **Found a critical usability problem:** none of the 3 people who tested V1 realised they had to tap the card to send money.
+- **Fixed it and retested with new people:** V2 put a large "Send Money" button on the Home screen, and all 5 new participants had better scores, timing and feedback. V2 met the 2-minute timing target that V1 missed.
+- **Defined how success would be measured:** a North Star Metric and a 29-metric interactive dashboard, built on simulated data.
+- **Next:** usability testing of V3, the current version.
+
 I recommend reviewing the artifacts in the following order:
 
 ## Artifacts
@@ -20,13 +27,6 @@ I recommend reviewing the artifacts in the following order:
 8. [Iteration log — what changed between V1, V2 and V3, and why](./04_Usability_Research/Usability_Research.md#iteration-log)
 
 Link to my clickable prototype & custom-made dashboard: https://boristsvetanov1.github.io/BulPay/
-
-## Key outcomes
-- **Changed the core promise after 10 user interviews:** from "simple, fast payments" to "simple, stress-free payments", because fees and anxiety mattered more than speed.
-- **Found a critical usability problem:** none of the 3 people who tested V1 realised they had to tap the card to send money.
-- **Fixed it and retested with new people:** V2 put a large "Send Money" button on the Home screen, and all 5 new participants had better scores, timing and feedback. V2 met the 2-minute timing target that V1 missed.
-- **Defined how success would be measured:** a North Star Metric and a 29-metric interactive dashboard, built on simulated data.
-- **Next:** usability testing of V3, the current version.
 
 ## About me
 Boris Tsvetanov | Product Management | https://www.linkedin.com/in/boris-tsvetanov/ | boris.tsvetanov98@gmail.com

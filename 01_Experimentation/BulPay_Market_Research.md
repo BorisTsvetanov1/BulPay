@@ -11,7 +11,6 @@
 | --------------- | --------------- |
 | **Prepared by** | Boris Tsvetanov |
 | **Date**        | April 2026      |
-| **Status**      | 🔄 In Progress  |
 
 
 ---
@@ -303,13 +302,7 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 ---
 
-### 5.3 Tier 3 — Emerging Local Players
-
-- **TBD** — further competitive analysis on local Bulgarian fintech players, fee structures, and UX quality required before board presentation.
-
----
-
-### 5.4 Positioning Map — The BulPay White Space
+### 5.3 Positioning Map — The BulPay White Space
 
 When mapping the competitive landscape on two axes — ease of use for 45+ and local trust — the unoccupied white space becomes clear:
 
