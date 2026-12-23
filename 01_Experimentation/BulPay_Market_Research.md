@@ -561,19 +561,19 @@ Many in the 45–60 segment are employed in large organisations — healthcare, 
 
 ### 8.4 Launch Phasing
 
-#### Phase 1 — Soft Launch *(Months 1–3)*
+#### Phase 1 — Soft Launch *(Months 1–3 after launch)*
 
 - **Target:** 200–500 beta users in Sofia, recruited via family referral and community touchpoints.
 - **Objective:** validate real-world completion rates, retention, and NPS with the core demographic.
 - **Success criteria:** D30 retention ≥40%, NPS ≥50, ≥3 transactions per active user per month.
 
-#### Phase 2 — City Expansion *(Months 4–9)*
+#### Phase 2 — City Expansion *(Months 4–9 after launch)*
 
 - Expand to Plovdiv and Varna with local community partnerships.
 - Launch referral incentive programme.
 - Introduce utility bill payment feature based on Phase 1 demand signals.
 
-#### Phase 3 — National Scale *(Month 10+)*
+#### Phase 3 — National Scale *(Month 10+ after launch)*
 
 - National press and media presence.
 - Employer partnership pilots.
@@ -668,17 +668,13 @@ Based on research, the MVP must contain **exactly the following and nothing more
 
 ---
 
-### 10.4 12-Month Roadmap Outline
+### 10.4 Roadmap: Now / Next / Later
 
-
-| Timeline         | Milestone                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------ |
-| **Months 1–2**   | Test V3 with users → iterate prototype → begin BNB licensing preparation.            |
-| **Months 3–4**   | Build production MVP → close seed round → hire compliance officer + 1 support agent. |
-| **Months 5–6**   | Soft launch in Sofia (200–500 users) via family referral and community partnerships. |
-| **Months 7–9**   | Analyse Phase 1 metrics → iterate on retention → launch subscription tier.           |
-| **Months 10–12** | Expand to Plovdiv and Varna → introduce utility bill payments → target 5,000 MAU.    |
-
+| | Goal | What we'd do | Move on when |
+|---|---|---|---|
+| **Now** | Prove the main flow works | Test V3 with 5-6 people from the target group and fix what blocks them | At least 5 out of 6 send money without help in 2 minutes or less |
+| **Next** | Prove people come back | Get the licence, or work with a licensed partner. Then launch with 200-500 users in Sofia through family referrals | At least 40% are still active after 30 days and make 3 transactions a month |
+| **Later** | Grow and test the business model | Add utility bill payments, expand to Plovdiv and Varna, test an optional subscription | Businesses are willing to pay, and retention holds in the new cities |
 
 ---
 
