@@ -2,7 +2,7 @@
 
 Hello and welcome to my Product Portfolio! My name is Boris Tsvetanov.
 
-The product I am creating is called "BulPay" - a digital wallet app aiming to fill up the generational market gap in Bulgaria when it comes to digital payments. Older Bulgarians, who are digitally inexperienced, are underserved by their current market. On one hand they have confusing, slow and often prone to breakage payment apps designed by traditional local banks demanding high fees, on the other hand they have the modern neobanks (e.g. Revolut) that are not targeted at older tech-shy adults, offer no face-to-face local support and bulgarians are often skeptical and distrustful when it comes to foreign entities taking care of their money. BulPay is the solution to their problem - cheap, simple, reliable and locally focused.
+BulPay is a digital wallet concept for older Bulgarians who are not confident with technology. Today they have two poor options. Local bank apps are confusing, slow, prone to crashes and charge high fees. Neobanks such as Revolut are not designed for them, offer no face-to-face local support and often feel foreign and hard to trust. BulPay is the alternative: cheap, simple, reliable and locally focused.
 
 To understand the complete picture of the problem start with the [Case-Study.md](./Case-Study.md).
 
@@ -21,9 +21,9 @@ I recommend reviewing the artifacts in the following order:
 2. MVP experiment canvas: [preview](./01_Experimentation/MVP_Experiment_Canvas_Preview.png), [Excel file](./01_Experimentation/MVP_Experiment_Canvas.xlsx)
 3. [User persona](./01_Experimentation/User_Persona.md)
 4. [Lo-fi and hi-fi wireframes](./02_Design/)
-5. [BulPay prototype (latest version: V3)](https://boristsvetanov1.github.io/BulPay/)
+5. [BulPay prototype (latest version: V3)](https://boristsvetanov1.github.io/BulPay/03_Prototype/v3/)
 6. [Usability research — hypotheses, results and limits](./04_Usability_Research/Usability_Research.md)
-7. [BulPay Dashboard with Success Metrics](https://boristsvetanov1.github.io/BulPay/)
+7. [BulPay Dashboard with Success Metrics](https://boristsvetanov1.github.io/BulPay/05_Success_Metrics_Dashboard/)
 8. [Iteration log — what changed between V1, V2 and V3, and why](./04_Usability_Research/Usability_Research.md#iteration-log)
 
 Link to my clickable prototype & custom-made dashboard: https://boristsvetanov1.github.io/BulPay/
