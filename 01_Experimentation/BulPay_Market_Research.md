@@ -60,7 +60,7 @@ Bulgaria sits at a fascinating crossroads: a European Union member state with hi
 - **Sending money to other people is still mostly done in cash.** Cash made up 58% of person-to-person payments in Bulgaria in 2026, compared with 44% across the euro area. *Source: [ECB SPACE study 2026](https://www.ecb.europa.eu/stats/ecb_surveys/space/html/ecb.space2026.en.html), section 2.5.*
 - Bulgaria had the second-lowest internet banking use in the EU in 2025, ahead of only Romania. *Source: Eurostat, [isoc_ci_ac_i](https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=en).*
 - Cash remains the dominant payment method, particularly for utility bills and everyday transfers between individuals.
-- The National Bank of Bulgaria (BNB) has noted a gradual but steady increase in card-based and mobile payment usage post-2020, accelerated by COVID-19 contactless payment adoption.
+- The Bulgarian National Bank (BNB) has noted a gradual but steady increase in card-based and mobile payment usage post-2020, accelerated by COVID-19 contactless payment adoption.
 
 ---
 
@@ -167,7 +167,7 @@ Understanding where exactly the 45+ user experiences friction is essential for p
 
 ### 3.5 Financial Literacy & Banking Habits
 
-- Most 45+ Bulgarian users are unaware that their salaries can be received via digital wallets like Revolut — they perceive these as supplementary tools, not primary banking infrastructure.
+- Some interviewees didn't know that their salaries can be received via digital wallets like Revolut — they perceive these as supplementary tools, not primary banking infrastructure.
 - Investment and savings behaviour remains firmly within traditional bank accounts. BulPay does not need to compete here at MVP stage.
 - Utility bill payments are frequently made in cash at EasyPay physical terminals — specifically to avoid online fees. This is an opportunity: if BulPay can eliminate or significantly reduce bill payment fees, it becomes immediately valuable.
 
@@ -177,7 +177,7 @@ Understanding where exactly the 45+ user experiences friction is essential for p
 
 - **Phone calls** to a Bulgarian-speaking support agent are the gold standard for issue resolution. Live chat is acceptable. Email and chatbot are not.
 - **In-person or video-call onboarding assistance** would be a significant trust-builder for first-time users.
-- **Trusted peer referral** (especially from adult children) is the highest-converting discovery channel for this segment.
+- **Trusted peer referral** (especially from adult children) is the channel my interviewees trusted most.
 
 ---
 
@@ -190,16 +190,15 @@ The BulPay opportunity is not speculative. It is the direct consequence of two p
 Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for entirely different reasons — which is precisely what creates the gap BulPay can fill.
 
 
-|                       | **UniCredit Bulbank** | **UBB**   | **DSK Bank** | **Revolut**      | **BulPay (Target)**    |
-| --------------------- | --------------------- | --------- | ------------ | ---------------- | ---------------------- |
-| **Fees**              | High                  | High      | High         | Low              | **Low**                |
-| **App Stability**     | Poor                  | Poor      | Poor         | Good             | **Good**               |
-| **UI/UX Quality**     | Cluttered             | Cluttered | Cluttered    | Modern / complex | **Simple & clear**     |
-| **Designed for 45+**  | ✗                     | ✗         | ✗            | ✗                | **✓**                  |
-| **Local Trust**       | High                  | High      | High         | Low              | **High**               |
-| **Bulgarian Support** | Limited               | Limited   | Limited      | Chatbot first    | **Full**               |
-| **Crash-prone**       | Yes                   | Yes       | Yes          | Rarely           | **No**                 |
-| **Card Aggregation**  | No                    | No        | No           | Partial          | **Yes (core feature)** |
+|                                               | **UniCredit Bulbank**   | **UBB**                 | **DSK Bank**            | **Revolut**      | **BulPay (Target)**    |
+| --------------------------------------------- | ----------------------- | ----------------------- | ----------------------- | ---------------- | ---------------------- |
+| **Fees**                                      | High                    | High                    | High                    | Low              | **Low**                |
+| **Crash-prone** (reported by my interviewees) | Yes                     | Yes                     | Yes                     | Rarely           | **No**                 |
+| **UI/UX Quality**                             | Cluttered               | Cluttered               | Cluttered               | Modern / complex | **Simple & clear**     |
+| **Designed for 45+**                          | ✗                       | ✗                       | ✗                       | ✗                | **✓**                  |
+| **Local Trust**                               | High                    | High                    | High                    | Low              | **High**               |
+| **Bulgarian Support**                         | Branches and phone line | Branches and phone line | Branches and phone line | Chatbot first    | **Full**               |
+| **Card Aggregation**                          | No                      | No                      | No                      | Partial          | **Yes (core feature)** |
 
 
 ---
@@ -430,7 +429,7 @@ Every feature decision in BulPay is anchored to a validated user pain point or a
 #### 🛡️ Trust-Building Features
 
 - **Bulgarian-language interface throughout** — no English fallbacks, no untranslated banking jargon.
-- **Transparent fee display** — show exactly what the user will be charged before they confirm, with a comparison to typical bank fees as reassurance.
+- **Transparent fee display** — show exactly what the user will be charged before they confirm.
 - **Freeze Card** — allows users to freeze their card at any time, signalling psychological safety if they make a mistake or suspect fraud.
 - **'Help' button** always visible on every screen.
 
@@ -456,7 +455,7 @@ The following principles are non-negotiable design constraints derived directly 
 | **Large, legible typography**     | Minimum 16pt body text. No small print. No icon-only navigation.                     |
 | **No jargon**                     | 'Send money' not 'initiate a transfer'. 'Who are you sending to?' not 'beneficiary'. |
 | **Explicit confirmation**         | Users should never wonder if their action registered.                                |
-| **Undo safety net**               | Offer a 'cancel' window before processing — reduces fear of irreversible mistakes.   |
+| **Undo safety net**               | Offer a 'cancel' button before processing — reduces fear of irreversible mistakes.   |
 | **One primary action per screen** | Never ask users to process multiple decisions simultaneously.                        |
 | **Trustworthy colour language**   | Blue, white, and green (success). No neon, no flashy gradients.                      |
 
@@ -539,7 +538,7 @@ This demographic watches Bulgarian national television and listens to local radi
 
 #### 🏢 Channel 4 — Employer Partnerships *(Phase 2)*
 
-Many in the 45–60 segment are employed in large organisations — healthcare, public sector, retail. An employer-introduced fintech solution carries inherent legitimacy.
+Many in the 45–65 segment are employed in large organisations — healthcare, public sector, retail. An employer-introduced fintech solution carries inherent legitimacy.
 
 - Pilot a B2B2C model: partner with employers to offer BulPay as a staff financial wellness benefit.
 - Payroll receipt via BulPay could be the bridge to primary wallet adoption — but only once trust has been established via P2P usage.

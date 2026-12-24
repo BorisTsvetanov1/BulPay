@@ -15,7 +15,7 @@ foreign, their support starts with a chatbot whose Bulgarian is far
 from perfect, and they have no local branches where someone can help 
 face to face. They were never designed for someone who learned to bank at a physical branch.
 
-The result: people avoid digital payments entirely, pay utility bills 
+The result: people avoid digital payments where they can, pay utility bills 
 in cash to dodge fees, and check their balance every other day out 
 of anxiety - not habit.
 
@@ -165,7 +165,7 @@ and being empathetic towards their struggles.
 
 **What I got wrong**
 - I assumed speed was a top priority. Interviews showed that fees and anxiety mattered more.
-- I assumed tapping the card was obvious. None of my three V1 testers saw it.
+- I assumed tapping the card was obvious. All three V1 testers struggled to find how to start a transfer.
 
 **What I would do differently**
 - Publish the results right after each round, while every detail is fresh.

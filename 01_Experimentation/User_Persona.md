@@ -21,7 +21,7 @@ George is a lower-class working man and a father of two. He is not tech savvy bu
 
 ## 🎯 Goals
 
-- Send money quickly and easily with no stress *(e.g. for food and tuition for his kids, for sharing bills with spouse and siblings, for rent to his landlord)*.
+- Send money easily, with no stress *(e.g. for food and tuition for his kids, for sharing bills with spouse and siblings, for rent to his landlord)*.
 - Save as much money as possible by avoiding local banks' high fees.
 - Save time by using seamless online payments *(no app freezes, no in-cash payments)*.
 
