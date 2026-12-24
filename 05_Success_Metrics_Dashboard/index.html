@@ -1325,7 +1325,7 @@
       <!-- Row 2: funnel (left) · activation rate by channel (right) -->
       <div class="card">
         <div class="card-label">Onboarding &amp; Activation Funnel</div>
-        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;">Activation = registered users with a completed payment within 7 days of KYC verified.</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;">Activation = registered users with a completed payment within 7 days of KYC verified.<span id="reg-funnel-note" hidden> Installs and KYC started are not recorded by device or age, so with these filters they are estimated from the overall rates.</span></div>
         <svg id="reg-funnel-svg" width="100%" style="display:block;overflow:visible;"></svg>
       </div>
 
@@ -1452,21 +1452,21 @@
                 <span class="zone7-legend-dot zone7-legend-dot--good"></span>
                 <span class="zone7-legend-name">Good</span>
               </div>
-              <span class="zone7-legend-threshold">1 – 3</span>
+              <span class="zone7-legend-threshold">1 – 2</span>
             </div>
             <div class="zone7-legend-item">
               <div class="zone7-legend-heading">
                 <span class="zone7-legend-dot zone7-legend-dot--warn"></span>
                 <span class="zone7-legend-name">Caution</span>
               </div>
-              <span class="zone7-legend-threshold">3 – 5</span>
+              <span class="zone7-legend-threshold">2 – 3</span>
             </div>
             <div class="zone7-legend-item">
               <div class="zone7-legend-heading">
                 <span class="zone7-legend-dot zone7-legend-dot--bad"></span>
                 <span class="zone7-legend-name">Poor</span>
               </div>
-              <span class="zone7-legend-threshold">5 – 7</span>
+              <span class="zone7-legend-threshold">3 – 5</span>
             </div>
           </div>
         </div>
@@ -2030,16 +2030,25 @@ function computeRevenuePerActiveUser(revenue, mauCount) {
 function computeRegistrationFunnel(filteredOps, filteredUsers, allSessions) {
   const { start, end } = getDateRange();
 
-  const installs     = filteredOps.reduce((s, o) => s + (parseInt(o.app_installs) || 0), 0);
-  const kycStarted   = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_started)   || 0), 0);
-  const kycCompleted = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_approved) || 0), 0);
+  const allInstalls   = filteredOps.reduce((s, o) => s + (parseInt(o.app_installs) || 0), 0);
+  const allKycStarted = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_started)   || 0), 0);
+  const allKycPassed  = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_approved) || 0), 0);
 
-  /* Step 4 cohort: users who registered (KYC completed) in the selected range,
+  /* Steps 3 and 4: users who registered (KYC completed) in the selected range,
      aligned with kyc_approved totals in ops for the same months. */
   const periodUsers = filteredUsers.filter(u => {
     const d = parseDate(u.registered_at);
     return d && d >= start && d < end;
   });
+
+  /* Installs and started checks have no device or age in the data. With one of those
+     filters on, both are estimated from the group's share of completed checks. */
+  const estimated    = state.deviceOS !== 'all' || state.ageCohort !== 'all';
+  const share        = !estimated ? 1 : allKycPassed > 0 ? periodUsers.length / allKycPassed : 0;
+  const installs     = Math.round(allInstalls * share);
+  const kycStarted   = Math.round(allKycStarted * share);
+  const kycCompleted = estimated ? periodUsers.length : allKycPassed;
+  const mark         = estimated ? ' (estimate)' : '';
 
   const userSessLookup = {};
   allSessions.forEach(s => {
@@ -2068,8 +2077,8 @@ function computeRegistrationFunnel(filteredOps, filteredUsers, allSessions) {
   const cappedActivated    = Math.min(activatedCount, cappedKycCompleted);
 
   return [
-    { step: 'App Installs',                  count: installs },
-    { step: 'KYC Started',                   count: cappedKycStarted },
+    { step: `App Installs${mark}`,           count: installs },
+    { step: `KYC Started${mark}`,            count: cappedKycStarted },
     { step: 'KYC Completed',                 count: cappedKycCompleted },
     { step: 'First payment ≤7d', count: cappedActivated },
   ];
@@ -2538,11 +2547,11 @@ function drawNSMBullet(value) {
   `;
 }
 
-/** PIN gauge band edges (attempts): Good 1–3, Caution 3–5, Poor 5–7. Equal thirds on screen. */
+/** PIN gauge band edges (attempts): Good 1–2, Caution 2–3, Poor 3–5. Equal thirds on screen. */
 const PIN_G_MIN = 1;
-const PIN_G_GOOD = 3;
-const PIN_G_WARN = 5;
-const PIN_G_MAX = 7;
+const PIN_G_GOOD = 2;
+const PIN_G_WARN = 3;
+const PIN_G_MAX = 5;
 
 /** Map PIN attempts to x so each band (Good / Caution / Poor) spans exactly W/3 — linear within band. */
 function xPinPiecewise(v, W) {
@@ -2598,8 +2607,8 @@ function drawPINBullet(value) {
     const fw = boundary ? '600' : '500';
     return { fill, fs, fw };
   };
-  const pinTicks = [1, 2, 3, 4, 5, 6, 7];
-  const pinLabels = ['1', '2', '3', '4', '5', '6', '7'];
+  const pinTicks = [1, 2, 3, 4, 5];
+  const pinLabels = ['1', '2', '3', '4', '5'];
   const ty = BAR_Y + BAR_H + 13;
   const inset = Math.min(6, w3 * 0.08);
   const pinAxis = pinTicks.map((v, i) => {
@@ -3404,7 +3413,7 @@ function drawConversionFunnelIntoSvg(svg, rows, getLabel) {
     const x1 = cx - topW / 2, x2 = cx + topW / 2, x3 = cx + botW / 2, x4 = cx - botW / 2;
     const opacity = 0.52 + i * 0.07;
     const fill = `rgba(37,99,235,${opacity.toFixed(2)})`;
-    const stepPct = i === 0 ? '100.0%' : ((row.count / rows[0].count) * 100).toFixed(1) + '%';
+    const stepPct = i === 0 ? '100.0%' : ((row.count / maxCount) * 100).toFixed(1) + '%';
     const title = getLabel(row, i);
     inner += `<polygon points="${x1},${y1} ${x2},${y1} ${x3},${y2} ${x4},${y2}" fill="${fill}"/>
       <text x="${cx}" y="${y1 + STEP_H / 2 - 7}" text-anchor="middle" font-size="13.5" font-weight="500" fill="rgba(255,255,255,0.95)" font-family="Roboto,sans-serif" style="pointer-events:none;">${title}</text>
@@ -3415,6 +3424,7 @@ function drawConversionFunnelIntoSvg(svg, rows, getLabel) {
 
 function drawRegistrationFunnel(funnelData) {
   const svg = document.getElementById('reg-funnel-svg');
+  document.getElementById('reg-funnel-note').hidden = state.deviceOS === 'all' && state.ageCohort === 'all';
   drawConversionFunnelIntoSvg(svg, funnelData, row => row.step);
 }
 
@@ -3455,7 +3465,7 @@ function renderUserBehaviour(filteredSessions, filteredUsers) {
   const latePct     = totalPayers > 0 ? Math.round((latePayers/totalPayers)*100) : 0;
   const noteEl = document.getElementById('ttfp-note');
   if (noteEl) noteEl.textContent = totalPayers > 0
-    ? `${latePct}% of paying users take >14 days — real onboarding friction for the target demographic`
+    ? `${latePct}% of simulated paying users take more than 14 days`
     : 'No paying users in filtered set';
 
   const ttfpCtx = document.getElementById('ttfp-bar').getContext('2d');

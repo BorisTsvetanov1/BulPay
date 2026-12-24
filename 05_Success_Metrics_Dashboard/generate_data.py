@@ -56,9 +56,18 @@ AMOUNT_RANGES = {
     'merchant_restaurant': (10, 60),
 }
 
-# Integer PIN attempts per session path; dashboard bands: 1–3 good, >3–5 caution, >5–8 poor
-PIN_ATTEMPT_VALUES = [1, 2, 3, 4, 5, 6, 7, 8]
-PIN_ATTEMPT_WEIGHTS = [52, 20, 11, 8, 4, 3, 2, 1]
+# PIN attempts per payment. The app locks after five wrong PINs, the most that EU rules
+# allow (Regulation 2018/389, Article 4). Dashboard bands: 1–2 good, 2–3 caution, 3–5 poor
+PIN_ATTEMPT_VALUES = [1, 2, 3, 4, 5]
+PIN_ATTEMPT_WEIGHTS = [52, 20, 11, 8, 4]
+
+# Share of activity in each hour of the day: quiet at night, busiest from 17:00 to 21:00
+HOUR_WEIGHTS = [
+    0.3, 0.2, 0.1, 0.1, 0.2, 0.5,   # 0-5   night
+    1.0, 3.0, 4.5, 3.8, 3.5, 3.8,   # 6-11  morning
+    4.2, 3.8, 3.2, 3.5, 4.5, 6.0,   # 12-17 afternoon
+    7.0, 7.5, 6.5, 5.0, 3.5, 2.0,   # 18-23 evening
+]
 
 CHANNELS = ['referral', 'organic', 'paid', 'app_store']
 
@@ -130,14 +139,28 @@ def rand_dt_in_range(lo, hi):
         return lo
     return lo + timedelta(seconds=random.uniform(0, delta))
 
-def rand_hour():
-    weights = [
-        0.3, 0.2, 0.1, 0.1, 0.2, 0.5,   # 0-5   night
-        1.0, 3.0, 4.5, 3.8, 3.5, 3.8,   # 6-11  morning
-        4.2, 3.8, 3.2, 3.5, 4.5, 6.0,   # 12-17 afternoon
-        7.0, 7.5, 6.5, 5.0, 3.5, 2.0,   # 18-23 evening
-    ]
-    return random.choices(range(24), weights=weights)[0]
+def realistic_time(dt):
+    """Move an evenly spread time of day to one that follows HOUR_WEIGHTS.
+    The date and the order of events stay the same."""
+    seconds = dt.hour * 3600 + dt.minute * 60 + dt.second
+    left = seconds / 86400 * sum(HOUR_WEIGHTS)
+    for hour, weight in enumerate(HOUR_WEIGHTS):
+        if left < weight:
+            break
+        left -= weight
+    second_of_day = hour * 3600 + min(3599, int(left / weight * 3600))
+    return datetime(dt.year, dt.month, dt.day) + timedelta(seconds=second_of_day)
+
+
+def apply_daily_rhythm(users, sessions):
+    """Runs last, on registrations and sessions alike, so every other number stays the same."""
+    for u in users:
+        u['_reg_dt'] = realistic_time(u['_reg_dt'])
+        u['registered_at'] = u['_reg_dt'].strftime('%Y-%m-%dT%H:%M:%S')
+    for s in sessions:
+        dt = realistic_time(datetime.strptime(s['started_at'], '%Y-%m-%dT%H:%M:%S'))
+        s['started_at'] = dt.strftime('%Y-%m-%dT%H:%M:%S')
+        s['hour_of_day'] = dt.hour
 
 # ═══════════════════════════════════════════════════════════════════════════════
 #  1. USERS
@@ -625,6 +648,8 @@ if __name__ == '__main__':
     print("Generating ops …")
     OPS = generate_ops(USERS)
     print(f"  Ops records: {len(OPS)}")
+
+    apply_daily_rhythm(USERS, SESSIONS)
 
     write_csv('bulpay_users.csv', USERS,
         ['user_id','registered_at','age_cohort','device_os',
