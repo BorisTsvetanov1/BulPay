@@ -108,6 +108,17 @@ This is the most critical section of the BulPay research. The entire product the
 
 - Target age range: **45–65 years old.**
 - Population of Bulgarians aged 45–64: **~1.90 million** people, representing **~30% of all Bulgarians.** *Source: [National Statistical Institute](https://www.nsi.bg/en/file/30723/StatBook2025_en.pdf), p. 22.*
+- Reachable market for the launch: **about 175,000 people**. These are the 45–64 year olds in Sofia, Plovdiv and Varna who already use internet banking, about 9% of the full 1.90 million.
+
+| City      | Aged 45–54  | Aged 55–64  | Use internet banking |
+| --------- | ----------- | ----------- | -------------------- |
+| Sofia     | 196,000     | 138,000     | 113,000              |
+| Plovdiv   | 49,000      | 44,000      | 31,000               |
+| Varna     | 51,000      | 41,000      | 31,000               |
+| **Total** | **296,000** | **223,000** | **175,000**          |
+
+*Calculation: (296,000 × 38%) + (223,000 × 28%) ≈ 175,000, using the internet banking rates in section 2.4. Assumptions: each city has the same age mix as its province, and the national internet banking rates apply in all three cities. Sources: [NSI, population of towns at the end of 2024](https://www.nsi.bg/en/file/28604/Population2024_en_F59F6N4.pdf), p. 3, and Eurostat, [demo_r_pjangrp3](https://ec.europa.eu/eurostat/databrowser/view/demo_r_pjangrp3/default/table?lang=en), for age by province.*
+
 - Primary urban clusters: Sofia, Plovdiv, Varna — cities with sufficient digital infrastructure and higher population density to support early-stage growth.
 - Income level: low-to-middle. Many in skilled manual or service-sector employment (cashiers, healthcare workers, tradespeople, public sector employees).
 - Family structure: typically parents with adult or near-adult children, frequently transferring money for household expenses, tuition, and shared bills.
@@ -290,6 +301,13 @@ No competitor targets Bulgarians aged 45+ with a simple, locally trusted digital
 - Low fees, wide feature set, good app stability.
 - **Key weakness for BulPay's target segment:** support that starts with a chatbot whose Bulgarian is far from perfect, no local branches, complex onboarding, and a feature set that overwhelms non-tech-savvy users.
 - Research finding: Several interview participants use Revolut for small payments but remain on their local bank for anything they consider *'serious'* — a clear signal of limited trust penetration in this segment.
+
+#### iCard
+
+- Bulgarian digital wallet and e-money institution, founded in Varna in 2008.
+- Offers Visa and Mastercard cards, local utility and tax bill payments, and multiple IBANs.
+- **Key weakness for BulPay's target segment:** confusing, layered fees, a steep learning curve for non-tech users, and no phone line or branches.
+- Mainly attracts younger, digitally savvy users.
 
 #### Wise (TransferWise)
 
