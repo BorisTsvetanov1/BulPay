@@ -293,7 +293,7 @@ No competitor targets Bulgarians aged 45+ with a simple, locally trusted digital
 
 ---
 
-### 5.2 Tier 2 — Foreign Neobanks & EMIs
+### 5.2 Tier 2 — Neobanks & EMIs
 
 #### Revolut
 
@@ -473,6 +473,7 @@ Every feature decision in BulPay is anchored to a validated user pain point or a
 - **Utility bill payments** (water, gas, electricity) — directly targeting the EasyPay cash behaviour identified in research.
 - Top-Up functionality.
 - **Delivery notification** — a push notification confirming the recipient received the funds.
+- **Scam warning** — shown before a large transfer to a new recipient: *"This is your first transfer to this person. Did someone call and ask you to send this money? It could be a scam. If you're not sure, call us and we'll check it together."* Buttons: **"Call BulPay"** and **"I know this person, continue"**. Registered phone fraud in Bulgaria rose from 282 cases in 2024 to 386 in 2025. *Source: [Interior Ministry annual report, via Novinite](https://www.novinite.com/view_news.php?id=237647).*
 
 ---
 
