@@ -586,7 +586,7 @@ Many in the 45–65 segment are employed in large organisations — healthcare, 
 | KPI                     | Target                                                         |
 | ----------------------- | -------------------------------------------------------------- |
 | **Activation rate**     | % of users completing first transfer within 7 days of download |
-| **D30 Retention**       | % of users still active 30 days after first transaction        |
+| **D30 Retention**       | % of users who come back between day 30 and day 60 after registering |
 | **Referral rate**       | % of new users acquired via family referral                    |
 | **NPS**                 | ≥50 for the 45+ segment (measured monthly)                     |
 | **⭐ North Star Metric** | ≥3 transactions per active user per month by end of Phase 1    |

@@ -184,6 +184,10 @@
       margin: 0 auto;
     }
     .zone { margin-bottom: 36px; }
+    .scenario-note {
+      font-size: 14px; line-height: 1.45; color: var(--color-txt-muted);
+      margin-bottom: 22px;
+    }
     .zone-label {
       font-size: 12px; font-weight: 600;
       text-transform: uppercase; letter-spacing: 0.5px;
@@ -1029,7 +1033,7 @@
           <span class="exec-tip-icon" aria-hidden="true">i</span>
           <span class="exec-tip-popup" role="tooltip">
             <span class="exec-tip-line exec-tip-muted" id="ex-mau-tip-range"></span>
-            <span class="exec-tip-line">MAU reach: share of registered users who were active (session or qualifying action) at least once in the latest month.</span>
+            <span class="exec-tip-line">MAU reach: users active at least once in the month ÷ users registered by the end of that month.</span>
             <span class="exec-tip-line exec-tip-muted">Below: reach vs prior month and signup MoM (counts live in New User Registrations).</span>
           </span>
         </span>
@@ -1074,8 +1078,8 @@
         <span class="exec-tip" tabindex="0" aria-label="About D30 Retention">
           <span class="exec-tip-icon" aria-hidden="true">i</span>
           <span class="exec-tip-popup" role="tooltip">
-            <span class="exec-tip-line">Share of new signups who perform a qualifying return visit within 30 days of registration.</span>
-            <span class="exec-tip-line exec-tip-muted">Early stickiness signal: whether onboarding leads to real product use.</span>
+            <span class="exec-tip-line">Share of users who come back at least once between day 30 and day 60 after registering.</span>
+            <span class="exec-tip-line exec-tip-muted">Counts only users who registered at least 60 days before the end of the data.</span>
           </span>
         </span>
       </div>
@@ -1104,7 +1108,7 @@
         <span class="exec-tip" tabindex="0" aria-label="About LTV to CAC">
           <span class="exec-tip-icon" aria-hidden="true">i</span>
           <span class="exec-tip-popup" role="tooltip">
-            <span class="exec-tip-line">Ratio of customer lifetime value to acquisition cost (how much value you earn per dollar spent acquiring users).</span>
+            <span class="exec-tip-line">Lifetime value after costs (gross margin) ÷ acquisition cost: how much you earn for each euro spent on acquiring users.</span>
             <span class="exec-tip-line exec-tip-muted">Healthy SaaS-style benchmark is often ≥ 3 : 1; below 1 means you pay more to acquire than you expect to earn back.</span>
           </span>
         </span>
@@ -1117,6 +1121,8 @@
 </div>
 
 <main class="dashboard-content">
+
+  <p class="scenario-note">This dashboard simulates BulPay as a fully launched business, beyond the MVP. All data is simulated.</p>
 
   <!-- ═══ Zone 2 · Health Pulse ════════════════════════════════════════ -->
   <section class="zone" id="zone-2">
@@ -1383,14 +1389,14 @@
           <div class="bilateral-card-main">
             <div class="bilateral-card-left">
               <div class="card-label">Bilateral Transaction Rate</div>
-              <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:6px;">P2P users who both send and receive</div>
+              <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:6px;">P2P senders with a contact who also pays them back</div>
               <div class="kpi-hero" id="bilateral-hero">—</div>
               <div class="kpi-sub" id="bilateral-sub">Of P2P senders</div>
               <div id="bilateral-delta"></div>
             </div>
             <div class="bilateral-card-viz">
               <div class="bilateral-viz-head">
-                <span class="bilateral-viz-label">Trend · filtered range</span>
+                <span class="bilateral-viz-label">Trend · running total</span>
                 <span class="bilateral-viz-legend" id="bilateral-benchmark-legend" title="Shown when the 30% line is visible on the chart">
                   <span class="bilateral-viz-legend-line" aria-hidden="true"></span>
                   <span>30% benchmark</span>
@@ -1741,6 +1747,11 @@ function computeCohortCAC(filteredUsers, start, end) {
   return costs.reduce((a, b) => a + b, 0) / costs.length;
 }
 
+/** Users registered before a date: the base for that month's MAU rate. */
+function countRegisteredBy(users, date) {
+  return users.filter(u => { const d = parseDate(u.registered_at); return d && d < date; }).length;
+}
+
 /** Blended gross margin from per-transaction fee & variable cost in CSV. */
 function computeGrossMarginMetrics(sessions) {
   const rows = completedSends(sessions);
@@ -2004,11 +2015,10 @@ function computeARPU(revenue, mauCount) {
   return revenue / mauCount;
 }
 
-/* LTV = ARPU × min(1/churn, 60) */
-function computeLTV(arpu, churnRate) {
-  if (!churnRate || churnRate <= 0) return arpu * 60;
-  const avgLifespan = Math.min(1 / churnRate, 60);
-  return arpu * avgLifespan;
+/* LTV = ARPU × gross margin × average lifespan, where lifespan = min(1/churn, 60) months */
+function computeLTV(arpu, grossMargin, churnRate) {
+  const avgLifespan = churnRate > 0 ? Math.min(1 / churnRate, 60) : 60;
+  return arpu * grossMargin * avgLifespan;
 }
 
 /* Revenue per Active User = same as ARPU on monthly basis */
@@ -2145,36 +2155,40 @@ function buildBucketedChannelSplit(filteredUsers, start, end) {
   return { buckets, splits, channelKeys, totals };
 }
 
-/* Bilateral Transaction Rate */
-function computeBilateralMetrics(sessions) {
-  const p2pCompleted = sessions.filter(s =>
-    s.core_action_performed === 'send'
-    && parseInt(s.funnel_step_reached) === 6
-    && s.payment_type === 'p2p'
-  );
-  const senders = new Set();
-  const receivers = new Set();
-  p2pCompleted.forEach(s => {
-    senders.add(s.user_id);
-    if (s.recipient_user_id) receivers.add(s.recipient_user_id);
+/* Bilateral Transaction Rate: share of P2P senders with at least one two-way
+   relationship (A has paid B and B has paid A). Contacts outside the device or age
+   filter still count, so payments are read from all users between start and end. */
+function computeBilateralMetrics(sessions, start, end) {
+  const isP2PSend = s => s.core_action_performed === 'send'
+    && parseInt(s.funnel_step_reached) === 6 && s.payment_type === 'p2p';
+  const senders = new Set(sessions.filter(isP2PSend).map(s => s.user_id));
+  const paid = new Set();
+  state.sessions.forEach(s => {
+    if (isP2PSend(s) && s.recipient_user_id && inRange(parseDate(s.started_at), start, end)) {
+      paid.add(`${s.user_id}>${s.recipient_user_id}`);
+    }
   });
   const senderCount = senders.size;
   if (!senderCount) return { rate: null, senderCount: 0 };
-  let bilateralCount = 0;
-  senders.forEach(uid => { if (receivers.has(uid)) bilateralCount++; });
-  return { rate: bilateralCount / senderCount, senderCount };
+  const twoWay = new Set();
+  paid.forEach(pair => {
+    const [a, b] = pair.split('>');
+    if (senders.has(a) && paid.has(`${b}>${a}`)) twoWay.add(a);
+  });
+  return { rate: twoWay.size / senderCount, senderCount };
 }
 
 function computeBilateralTransactionRate(sessions) {
-  const m = computeBilateralMetrics(sessions);
+  const { start, end } = getDateRange();
+  const m = computeBilateralMetrics(sessions, start, end);
   return m.rate == null ? 0 : m.rate;
 }
 
-/** Per period: rate null when no P2P senders in bucket (chart gap). */
+/** Running total: transfers from the start of the range to the end of each period. */
 function computeBilateralSeriesByBuckets(sessions, buckets) {
   return buckets.map(b => {
-    const inBucket = sessions.filter(s => inRange(parseDate(s.started_at), b.start, b.end));
-    const m = computeBilateralMetrics(inBucket);
+    const inBucket = sessions.filter(s => inRange(parseDate(s.started_at), buckets[0].start, b.end));
+    const m = computeBilateralMetrics(inBucket, buckets[0].start, b.end);
     return {
       label: b.label,
       rate: m.rate,
@@ -2327,6 +2341,7 @@ function computeMonthlyChurnRates(sessions, filteredUserIds) {
   return result;
 }
 
+/** D30 retention: share of users with a session between day 30 and day 60 after registering. */
 function computeD30RetentionBlended(filteredUsers) {
   const DATASET_END = new Date(2026, 3, 1);
   const sessByUser = {};
@@ -2336,13 +2351,12 @@ function computeD30RetentionBlended(filteredUsers) {
   });
   const evaluable = filteredUsers.filter(u => {
     const reg = parseDate(u.registered_at);
-    return reg && addDays(reg, 30) <= DATASET_END;
+    return reg && addDays(reg, 60) <= DATASET_END;
   });
   if (!evaluable.length) return null;
   const retained = evaluable.filter(u => {
     const reg = parseDate(u.registered_at);
-    const d30 = addDays(reg, 30);
-    return (sessByUser[u.user_id] || []).some(d => d >= d30);
+    return (sessByUser[u.user_id] || []).some(d => inRange(d, addDays(reg, 30), addDays(reg, 60)));
   });
   return retained.length / evaluable.length;
 }
@@ -2673,17 +2687,16 @@ function renderMAU(filteredSessions, filteredUsers) {
     monthBuckets.push({
       label: `${MONTH_NAMES[cur.getMonth()]}${yr}`,
       mau: mauSet.size,
+      registered: countRegisteredBy(filteredUsers, bEnd),
       month: cur.getMonth(),
       year: cur.getFullYear(),
     });
     cur = nm;
   }
   const display = monthBuckets.slice(-12);
-  const latestMAU = display.length ? display[display.length - 1].mau : 0;
-  const totalRegistered = filteredUsers.length;
-  const latestRate = totalRegistered > 0 ? latestMAU / totalRegistered : null;
-  const prevMAU = display.length > 1 ? display[display.length - 2].mau : null;
-  const prevRate = (prevMAU != null && totalRegistered > 0) ? prevMAU / totalRegistered : null;
+  const rateOf = b => (b && b.registered > 0 ? b.mau / b.registered : null);
+  const latestRate = rateOf(display[display.length - 1]);
+  const prevRate = rateOf(display[display.length - 2]);
 
   document.getElementById('mau-hero').textContent = fmtPct(latestRate, 1);
   let mauSubLine = 'Most recent selected month : —';
@@ -2702,7 +2715,7 @@ function renderMAU(filteredSessions, filteredUsers) {
     data: {
       labels: display.map(d => d.label),
       datasets: [{
-        data: display.map(d => totalRegistered > 0 ? d.mau / totalRegistered : 0),
+        data: display.map(d => rateOf(d) || 0),
         backgroundColor: display.map((_, i, a) => {
           const t = a.length > 1 ? i / (a.length - 1) : 1;
           return `rgba(37,99,235,${(0.3 + t * 0.7).toFixed(2)})`;
@@ -2720,8 +2733,7 @@ function renderMAU(filteredSessions, filteredUsers) {
           callbacks: {
             label: item => {
               const bucket = display[item.dataIndex];
-              const rate = totalRegistered > 0 ? bucket.mau / totalRegistered : 0;
-              return ` ${fmtPct(rate, 1)} (${bucket.mau}/${totalRegistered} users)`;
+              return ` ${fmtPct(rateOf(bucket), 1)} (${bucket.mau} of ${bucket.registered} registered)`;
             },
           },
           bodyFont: { family: 'Roboto, sans-serif', size: 14 }, padding: 8,
@@ -2734,7 +2746,7 @@ function renderMAU(filteredSessions, filteredUsers) {
         y: {
           display: false,
           min: 0,
-          max: Math.max(...display.map(d => totalRegistered > 0 ? d.mau / totalRegistered : 0), 0.01) * 1.08,
+          max: Math.max(...display.map(d => rateOf(d) || 0), 0.01) * 1.08,
         },
       },
       animation: { duration: 400, easing: 'easeOutQuart' },
@@ -2945,16 +2957,16 @@ function renderUnitEconomics(filteredSessions, filteredUsers) {
     : null;
 
   const cacEur = computeCohortCAC(filteredUsers, start, end);
-  const ltv = (arpu > 0 && avgChurn) ? computeLTV(arpu, avgChurn) : 0;
+  const gmM = computeGrossMarginMetrics(filteredSessions);
+  const ltv = (arpu > 0 && avgChurn) ? computeLTV(arpu, gmM.pct, avgChurn) : 0;
   const ltvCacRatio = (ltv > 0 && cacEur && cacEur > 0) ? (ltv / cacEur) : 0;
   const rpau = computeRevenuePerActiveUser(totalRev, sumMAU);
-  const gmM = computeGrossMarginMetrics(filteredSessions);
   const completedCount = completedSends(filteredSessions).length;
   const avgFeePerTxn = completedCount > 0 ? totalRev / completedCount : BULPAY_FEE_EUR;
 
   document.getElementById('ltv-hero').textContent = fmtEur(ltv, 2);
   document.getElementById('ltv-sub').textContent = avgChurn
-    ? `Avg lifespan: ${Math.min(1/avgChurn, 60).toFixed(1)} months`
+    ? `After costs · avg lifespan: ${Math.min(1/avgChurn, 60).toFixed(1)} months`
     : 'Insufficient churn data';
   if (ltv > 0 && ltvCacRatio > 0) {
     const ltvCls = ltvCacRatio >= 3 ? 'delta-up' : ltvCacRatio >= 1.5 ? 'delta-warn' : 'delta-down';
@@ -3870,11 +3882,12 @@ function renderExecStrip(filteredSessions, filteredUsers) {
   const latestGrowth = rangeGrowth.length ? rangeGrowth[rangeGrowth.length - 1] : null;
 
   /* ── 1. MAU + MoM signup growth (merged tile) ── */
-  const latestMAU = monthBuckets.length ? monthBuckets[monthBuckets.length - 1].mau : 0;
-  const prevMAU   = monthBuckets.length > 1 ? monthBuckets[monthBuckets.length - 2].mau : null;
-  const regCount = filteredUsers.length;
-  const latestMAURate = regCount > 0 ? latestMAU / regCount : null;
-  const prevMAURate = (prevMAU !== null && regCount > 0) ? prevMAU / regCount : null;
+  const mauRate = b => {
+    const registered = b ? countRegisteredBy(filteredUsers, b.end) : 0;
+    return registered > 0 ? b.mau / registered : null;
+  };
+  const latestMAURate = mauRate(monthBuckets[monthBuckets.length - 1]);
+  const prevMAURate = mauRate(monthBuckets[monthBuckets.length - 2]);
   const latestMonth = monthBuckets.length
     ? monthBuckets[monthBuckets.length - 1].start
     : null;
@@ -3990,7 +4003,7 @@ function renderExecStrip(filteredSessions, filteredUsers) {
 
   const cacExec = computeCohortCAC(filteredUsers, start, end);
   if (arpu > 0 && avgChurn && avgChurn > 0 && cacExec && cacExec > 0) {
-    const ltv   = Math.min(arpu / avgChurn, arpu * 60);
+    const ltv   = computeLTV(arpu, computeGrossMarginMetrics(filteredSessions).pct, avgChurn);
     const ratio = ltv / cacExec;
     document.getElementById('ex-ltvcac-hero').textContent = ratio.toFixed(1) + ' : 1';
     const cls = ratio >= 3 ? 'exec-badge-up' : ratio >= 1.5 ? 'exec-badge-warn' : 'exec-badge-down';

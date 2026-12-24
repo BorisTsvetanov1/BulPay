@@ -268,6 +268,32 @@ ACTION_W = {
 ACTIONS = ['send', 'view_balance', 'add_card', 'freeze_card']
 
 
+def assign_regular_recipients(users, sessions):
+    """Most transfers go to a few regular contacts (family and friends), and many of
+    those contacts send money back. The rest keep the one-off recipient already drawn.
+    Uses its own random generator, so no other simulated number changes."""
+    rng = random.Random(7)
+    reg_dates = {u['user_id']: u['_reg_dt'] for u in users}
+    ids = [u['user_id'] for u in users]
+    contacts = defaultdict(list)
+    for i, uid in enumerate(ids):
+        # People usually join because someone they know already uses BulPay.
+        pool = ids[max(0, i - 60):i] or ids[1:4]
+        for other in rng.sample(pool, min(len(pool), rng.choice([1, 1, 2]))):
+            contacts[uid].append(other)
+            if rng.random() < 0.5:
+                contacts[other].append(uid)
+
+    for s in sessions:
+        if not s['recipient_user_id'] or rng.random() >= 0.9:
+            continue
+        sent_at = datetime.strptime(s['started_at'], '%Y-%m-%dT%H:%M:%S')
+        known = [x for x in contacts[s['user_id']] if reg_dates[x] < sent_at]
+        if known:
+            weights = [1 / (k + 1) for k in range(len(known))]
+            s['recipient_user_id'] = rng.choices(known, weights=weights)[0]
+
+
 def generate_sessions(users):
     sessions = []
     sid = 1
@@ -589,6 +615,7 @@ if __name__ == '__main__':
 
     print("Generating sessions …")
     SESSIONS = generate_sessions(USERS)
+    assign_regular_recipients(USERS, SESSIONS)
     print(f"  Sessions: {len(SESSIONS)}")
 
     print("Generating balances …")
