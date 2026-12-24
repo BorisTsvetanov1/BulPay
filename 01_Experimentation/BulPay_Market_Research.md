@@ -424,6 +424,7 @@ Every feature decision in BulPay is anchored to a validated user pain point or a
 | **Balance Visibility**              | Single-screen balance across all linked cards.                                                 |
 | **Transaction History**             | Latest 3 transactions on home screen with "see all" expansion.                                 |
 | **Freeze Card**                     | Improves psychological safety — users can immediately freeze their card if they suspect fraud. |
+| **Phone support (working hours)**   | One Bulgarian-speaking phone line behind the 'Help' button. Tests whether having a person to call gives users the confidence to send money. |
 
 
 #### 🛡️ Trust-Building Features
@@ -435,7 +436,7 @@ Every feature decision in BulPay is anchored to a validated user pain point or a
 
 #### 🔮 Phase 2 Features (Post-MVP)
 
-- Local customer support access — phone number and working hours displayed on the home screen.
+- Extended support: longer hours and live chat, if MVP call volume justifies it.
 - Minimal-step KYC — Bulgarian-language throughout, clear progress indicators, visual walkthrough.
 - **Biometric login** (Face ID / Touch ID) — eliminates password overload; also satisfies PSD2 SCA requirements.
 - **Scheduled / recurring transfers** — for users who send the same amount to the same recipient each month.
@@ -654,14 +655,9 @@ This section synthesises the full research into a single, defensible strategic r
 
 ### 10.3 MVP Scope Recommendation
 
-Based on research, the MVP must contain **exactly the following and nothing more:**
+Based on research, the MVP must contain **exactly the core and trust-building features listed in [Section 7.2](#72-mvp-feature-set) and nothing more.**
 
-- P2P money transfer flow *(login → home screen → select recipient → enter amount → confirm → success screen with transaction receipt details)*
-- Card aggregation — link and switch between two or more bank cards
-- Saved recipients for one-tap repeat transfers
-- Transparent fee display pre-confirmation
-- Freeze card functionality
-- In-app 'Help' button linking to phone support
+The transfer flow is: login → home screen → select recipient → enter amount → confirm → success screen with transaction receipt details.
 
 > *Anything beyond this list is Phase 2. Scope creep at MVP will dilute the simplicity that is BulPay's core differentiator.*
 
