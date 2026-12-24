@@ -43,7 +43,7 @@ Primary research conducted with 10 participants from the target segment confirme
 - The Bulgarian 45+ adult segment is digitally capable but underserved — a white space no incumbent has targeted.
 - Both traditional banks and neobanks fail this segment, though for different and complementary reasons.
 - Core user motivations are: **avoiding fees**, **avoiding errors**, and **feeling safe** — in that order.
-- BulPay's positioning on the intersection of low fees + local trust + simplified UX is currently unoccupied.
+- BulPay's positioning on the intersection of free transfers of any amount + local trust + simplified UX is currently unoccupied.
 - Go-to-market must rely on trust-based and community channels, not digital advertising.
 
 ---
@@ -209,6 +209,8 @@ Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for e
 
 For a low-income user like George, bank transfer fees are not a minor inconvenience — they are a monthly drain. Sending money weekly to multiple family members at local bank rates creates a material and avoidable cost. This directly drives cash-based workarounds (e.g. physical EasyPay visits, paying rent with cash, etc.) that consume time and effort.
 
+Bank apps do offer one free option, blink P2P, but it is only guaranteed free up to €150. Above that, each bank sets its own price. Larger transfers, such as rent, are the ones most likely to cost money.
+
 #### Poor UI/UX & App Instability
 
 Local bank apps were not designed with the 45+ user in mind. Small fonts, dense navigation, banking jargon, and multi-step flows create cognitive overload. More critically, these apps crash and freeze during online payments — at the exact moment of highest user vulnerability. A payment that fails mid-submission leaves users in acute anxiety: *did it go through? Is my money gone?* This is not a UX inconvenience. It is a trust-breaking event.
@@ -255,7 +257,7 @@ Based on 10 qualitative user interviews using the Mom Test framework, the follow
 
 ## 5. Competitive Landscape
 
-BulPay operates in a market with well-established incumbents but no direct competitor targeting the 45+ Bulgarian demographic with a simplified, locally-trusted digital wallet. The competitive threat is real but the white space is clear.
+No competitor targets Bulgarians aged 45+ with a simple, locally trusted digital wallet. The closest alternative is blink P2P, described in 5.3.
 
 ### 5.1 Tier 1 — Traditional Bulgarian Banks
 
@@ -303,7 +305,17 @@ BulPay operates in a market with well-established incumbents but no direct compe
 
 ---
 
-### 5.3 Positioning Map — The BulPay White Space
+### 5.3 blink P2P: The Closest Alternative
+
+- Sends money instantly to a phone number, inside the user's own bank app. Free up to €150, then each bank sets its own price. *Source: [blinkpay.bg](https://www.blinkpay.bg/) (in Bulgarian).*
+- Over 1.688 million registered accounts in October 2026, up 49% in a year. *Source: [BORICA](https://www.borica.bg/latest/novini/pet-godini-blink-kak-nezabavnite-prevodi-promeniha-platejnata-industriya-i-ejednevieto-na-balgarskite-potrebiteli) (in Bulgarian).*
+- **Research finding:** 7 of my 10 interviewees did not know what blink P2P is. A national survey shows the same pattern: 45% of adults recognise the blink brand, but only 22% actively use blink P2P. *Source: [Alpha Research for BORICA, January 2026](https://www.borica.bg/latest/novini/vseki-vtori-balgarin-poznava-blink) (in Bulgarian).*
+- **Where it falls short for this audience:** it must be switched on first, the recipient must be registered too, and most banking apps show it as one option among many.
+- **Threat to BulPay:** high. Banks can promote it to customers they already have.
+
+---
+
+### 5.4 Positioning Map — The BulPay White Space
 
 When mapping the competitive landscape on two axes — ease of use for 45+ and local trust — the unoccupied white space becomes clear:
 
@@ -497,7 +509,7 @@ The usability tests covered four hypotheses, with pass marks based on a group of
 
 ### 7.6 Business Model (Assumptions to Test)
 
-Sending money stays free, because fees are one of this audience's main pain points. BulPay could earn from utility companies and shops that receive payments, and later from users who opt in to a subscription tier with extra features. I focused this MVP on the user problem first, so the next step would be to test whether businesses would pay.
+Sending money stays free for any amount, including above €150, because fees are one of this audience's main pain points. BulPay could earn from utility companies and shops that receive payments, and later from users who opt in to a subscription tier with extra features. I focused this MVP on the user problem first, so the next step would be to test whether businesses would pay.
 
 ---
 
@@ -604,6 +616,7 @@ Every significant risk facing BulPay has been identified, classified by severity
 | ------------------------------------------------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------- |
 | BNB licensing delay                                     | Regulatory  | 🔴 **HIGH** | Engage BNB pre-submission; appoint experienced compliance counsel; target 3-month submission ready |
 | Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow validated by usability tests      |
+| Banks promote their free phone-number transfers and more people learn to use them | Competitive | 🔴 **HIGH** | Stay free above €150; simpler Home screen; help with setup; a phone line in Bulgarian |
 | Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, lower fees, and purpose-built UX remain differentiators                     |
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |
 | Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
@@ -640,7 +653,7 @@ This section synthesises the full research into a single, defensible strategic r
 - Traditional banks offer local trust but fail on fees, UX, and stability. Neobanks offer low fees and good UX but fail on local trust and accessibility for this segment.
 - Primary research (10 Mom Test interviews) confirmed that **fees and psychological anxiety** are the two dominant pain points — not speed, as initially hypothesised. This is a direct and important pivot in product direction.
 - Users in this segment are **not digitally incapable — they are digitally anxious.** They use bank apps and Revolut today. The barrier is emotional, not technical.
-- The BulPay white space — low fees + high local trust + simple UX + Bulgarian support — is currently **unoccupied** by any player in the market.
+- The BulPay white space — free transfers of any amount + high local trust + simple UX + Bulgarian support — is currently **unoccupied** by any player in the market.
 - The family referral channel is the most credible acquisition path: younger relatives drive adoption, removing the most significant discovery and trust barrier.
 
 ---

@@ -61,6 +61,13 @@ with easy to reach local support.
 was not among the core frustrations of my targeted audience. **Fees and anxiety were.** 
 Users feel stressed and confused when dealing with digital payments, and they highly dislike local banks' high fees. Speed matters for them, but it's not the biggest priority.
 
+I also learned that 7 of the 10 people did not know what blink P2P is. It is 
+the closest alternative to BulPay: a service inside Bulgarian bank apps that 
+sends money to a phone number, free up to €150. If you don't know a feature 
+exists, you don't look for it, and your eyes skip over it even if it is 
+positioned on the home screen. BulPay puts "Send Money" at the centre and 
+stays free above €150.
+
 This shifted BulPay's core promise from *"simple fast payments"* to 
 **"simple, stress-free payments."**
 

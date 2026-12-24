@@ -51,3 +51,10 @@ George is a lower-class working man and a father of two. He is not tech savvy bu
 - Uses **Revolut's** digital wallet for small payments.
 - Uses a **local bank app** for bigger transactions, savings, and investments.
 - Lacks information about how online banks work *(e.g. was not aware that his salary can go through Revolut)*.
+- Does not know that his traditional bank app can send money to a phone number *(blink P2P)*.
+
+---
+
+## 💡 Why George Would Add BulPay
+
+George keeps his bank app for his salary and savings. He would add BulPay for one job: sending money to family and paying rent. The "Send Money" button is the first thing he sees, larger transfers stay free, and he can call BulPay support when he is unsure.
