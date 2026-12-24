@@ -34,7 +34,7 @@
 
 Bulgaria has a notable digital payments gap. Traditional bank apps from UniCredit Bulbank, UBB, and DSK charge high fees, deliver poor user experiences, and suffer from regular crashes that erode user confidence. Foreign neobanks such as Revolut offer lower fees but are perceived as complex, untrustworthy, and inaccessible by a significant portion of the Bulgarian population — particularly adults aged 45 and above.
 
-BulPay is a mobile-first digital wallet designed to close this gap. Its core proposition is simple: stress-free, low-fee peer-to-peer (P2P) money transfers with card aggregation functionality, delivered in Bulgarian, backed by local customer support, and purpose-built for the 45–65 year old demographic, which amounts to 30% of the total Bulgarian population — and yet no current player has meaningfully served them.
+BulPay is a mobile-first digital wallet designed to close this gap. Its core proposition is simple: stress-free peer-to-peer (P2P) money transfers with zero fees and card aggregation functionality, delivered in Bulgarian, backed by local customer support, and purpose-built for the 45–65 year old demographic, which amounts to 30% of the total Bulgarian population — and yet no current player has meaningfully served them.
 
 Primary research conducted with 10 participants from the target segment confirmed that fees and psychological anxiety — not speed — are the dominant pain points during digital payments. This insight has shaped BulPay's core promise: not just a faster wallet, but a calmer, more confident payment experience.
 
