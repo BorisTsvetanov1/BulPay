@@ -192,7 +192,7 @@ Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for e
 
 |                                               | **UniCredit Bulbank**   | **UBB**                 | **DSK Bank**            | **Revolut**      | **BulPay (Target)**    |
 | --------------------------------------------- | ----------------------- | ----------------------- | ----------------------- | ---------------- | ---------------------- |
-| **Fees**                                      | High                    | High                    | High                    | Low              | **Low**                |
+| **Fees**                                      | High                    | High                    | High                    | Low              | **Free to send**       |
 | **Crash-prone** (reported by my interviewees) | Yes                     | Yes                     | Yes                     | Rarely           | **No**                 |
 | **UI/UX Quality**                             | Cluttered               | Cluttered               | Cluttered               | Modern / complex | **Simple & clear**     |
 | **Designed for 45+**                          | ✗                       | ✗                       | ✗                       | ✗                | **✓**                  |
@@ -565,7 +565,7 @@ Many in the 45–65 segment are employed in large organisations — healthcare, 
 | --------------------------------------- | ------------------------------------- |
 | *'Send money without worry'*            | *'Send money in 3 taps'*              |
 | *'Built for Bulgarians, by Bulgarians'* | Reference to 'neobank' or 'fintech'   |
-| *'Stop paying DSK's fees'*              | Generic 'lower fees' messaging        |
+| *'Send any amount for free'*            | Generic 'lower fees' messaging        |
 | *'An app to send money safely'*         | Technical or product-centric language |
 
 
@@ -617,7 +617,7 @@ Every significant risk facing BulPay has been identified, classified by severity
 | BNB licensing delay                                     | Regulatory  | 🔴 **HIGH** | Engage BNB pre-submission; appoint experienced compliance counsel; target 3-month submission ready |
 | Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow validated by usability tests      |
 | Banks promote their free phone-number transfers and more people learn to use them | Competitive | 🔴 **HIGH** | Stay free above €150; simpler Home screen; help with setup; a phone line in Bulgarian |
-| Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, lower fees, and purpose-built UX remain differentiators                     |
+| Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, free transfers, and purpose-built UX remain differentiators                     |
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |
 | Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
 | Data breach / cybersecurity incident                    | Technical   | 🟡 **MED**  | PCI-DSS compliance; E2E encryption; regular pen-testing; incident response plan                    |
