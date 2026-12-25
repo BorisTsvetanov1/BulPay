@@ -366,11 +366,11 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 #### Timeline Estimate
 
 
-| Stage                      | Duration                                         |
-| -------------------------- | ------------------------------------------------ |
-| Pre-submission preparation | 2–4 months *(engage specialist counsel early)*   |
-| BNB review period          | 3 months statutory; 4–6 months practical         |
-| **Total to license**       | **Target: 6–8 months from start of preparation** |
+| Stage                      | Duration                                          |
+| -------------------------- | ------------------------------------------------- |
+| Pre-submission preparation | 2–4 months *(engage specialist counsel early)*    |
+| BNB review period          | 3 months statutory; 4–6 months practical          |
+| **Total to license**       | **Target: 6–10 months from start of preparation** |
 
 
 *Source for the 3-month statutory review: [Payment Services and Payment Systems Act (ZPUPPS)](https://csd-bg.bg/resources/docfiles/ZAKON_za_platejnite_uslugi_i_platejnite_sistemi.pdf), Article 11 (in Bulgarian).*
@@ -383,6 +383,7 @@ BulPay must obtain a Payment Institution (PI) license from the Bulgarian Nationa
 As a Bulgarian PI operating under PSD2, BulPay must comply with the following obligations:
 
 - **Strong Customer Authentication (SCA):** electronic payments must be authenticated using at least two independent factors (e.g. PIN + device possession), with limited exemptions, such as some payments up to €30. BulPay's Phase 2 biometric login (Face ID / Touch ID) directly satisfies this requirement. *Source: [Regulation (EU) 2018/389, Article 16](https://www.legislation.gov.uk/eur/2018/389/article/16/data.html).*
+- **Open banking:** to show balances from other banks, BulPay also needs permission for account information services (open banking) and each user's consent. *Source: PSD2, [Article 67](https://www.legislation.gov.uk/eudr/2015/2366/article/67/data.html).*
 - **Secure communication:** all data exchange between BulPay and card networks or banks must use TLS 1.2+ encryption.
 - **Transparency on fees:** PSD2 Article 45 requires that payment service providers give users clear, prior information on all applicable fees before execution. BulPay's transparent fee display feature is a direct compliance mechanism. *Source: PSD2, [Article 44](https://www.legislation.gov.uk/eudr/2015/2366/article/44/data.html) and [Article 45](https://www.legislation.gov.uk/eudr/2015/2366/article/45/data.html).*
 - **Liability for unauthorised transactions:** if a user reports an unauthorised payment within 13 months, BulPay must refund the full amount unless gross negligence is proven. *Source: PSD2, [Article 71](https://www.legislation.gov.uk/eudr/2015/2366/article/71/data.html) and [Article 74](https://www.legislation.gov.uk/eudr/2015/2366/article/74/data.html).*
@@ -461,7 +462,7 @@ Every feature decision in BulPay is anchored to a validated user pain point or a
 
 - **Bulgarian-language interface throughout** — no English fallbacks, no untranslated banking jargon.
 - **Transparent fee display** — show exactly what the user will be charged before they confirm.
-- **Freeze Card** — allows users to freeze their card at any time, signalling psychological safety if they make a mistake or suspect fraud.
+- **Freeze Card** — allows users to freeze their card at any time, signalling psychological safety if they make a mistake or suspect fraud. Freezing stops the card from being used in BulPay. To block it completely, the user calls their bank.
 - **'Help' button** always visible on every screen.
 
 #### 🔮 Phase 2 Features (Post-MVP)
@@ -628,7 +629,7 @@ Many in the 45–65 segment are employed in large organisations — healthcare, 
 
 ## 9. Risk Assessment
 
-Every significant risk facing BulPay has been identified, classified by severity, and assigned a specific mitigation strategy. Risk management is not a defensive exercise here — it is a demonstration of strategic honesty to investors and the board.
+These are the main risks I see for BulPay, how serious each one is, and what I would do about it.
 
 
 | Risk                                                    | Category    | Level       | Mitigation                                                                                         |
@@ -650,7 +651,7 @@ Every significant risk facing BulPay has been identified, classified by severity
 
 #### 🔴 Regulatory Licensing Delay — Highest Impact Risk
 
-If BNB licensing takes longer than 8 months or is denied, BulPay cannot legally offer payment services in Bulgaria. This is an existential risk. Mitigation requires engaging a specialist Bulgarian payments counsel at least 6 months before intended launch, and ensuring all submission documentation is prepared to institutional-grade standard from the outset. An alternative pre-launch strategy — operating as a technology showcase using a partner PI's license (via a BaaS arrangement) — should be explored as a fallback.
+If BNB licensing takes longer than 10 months or is denied, BulPay cannot legally offer payment services in Bulgaria. This is an existential risk. Mitigation requires engaging a specialist Bulgarian payments counsel at least 12 months before intended launch, and ensuring all submission documentation is prepared to institutional-grade standard from the outset. An alternative pre-launch strategy — operating as a technology showcase using a partner PI's license (via a BaaS arrangement) — should be explored as a fallback.
 
 #### 🔴 Tech Anxiety Proving Deeper Than Expected — High Impact
 
