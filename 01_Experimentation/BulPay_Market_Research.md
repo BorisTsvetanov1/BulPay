@@ -148,8 +148,6 @@ The following is built on primary research: 10 qualitative user interviews condu
 
 ### 3.3 Psychographic Profiling
 
-What emerged most powerfully from the 10 interviews was not a list of features users wanted — it was a set of values and emotional states that govern their relationship with digital money.
-
 #### Core Values
 
 - **Security first.** Every financial action is treated as potentially irreversible and high-stakes. Users double-check, re-read, and hesitate — not out of confusion, but out of rational caution.
@@ -160,7 +158,7 @@ What emerged most powerfully from the 10 interviews was not a list of features u
 #### Emotional Profile During Payments
 
 - Stress and anxiety are the dominant emotions during digital transfers — particularly on bank apps that crash or provide unclear confirmations.
-- Users have normalised this anxiety. They describe it as *"just how it is"* — which means reducing it will feel genuinely transformative, not merely convenient.
+- Users have normalised this anxiety. They describe it as *"just how it is"*.
 - Speed was initially assumed to be a priority. User interviews disproved this. **Calmness and correctness matter more than speed.**
 
 ---
@@ -226,7 +224,7 @@ Local bank apps were not designed with the 45+ user in mind. Small fonts, dense 
 
 #### No Design Empathy for This Segment
 
-None of the major Bulgarian bank apps have been meaningfully updated with accessibility or demographic-specific design in mind. The older user is an afterthought, if considered at all.
+None of the major Bulgarian bank apps have been meaningfully updated with accessibility or demographic-specific design in mind.
 
 ---
 
@@ -238,7 +236,7 @@ Revolut, despite its low fees, is experienced as a foreign product by older Bulg
 
 #### Absence of Local Trust
 
-Trust, in this context, is not abstract. It is the concrete certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — a chatbot whose Bulgarian is far from perfect, then in-app chat, with no local branches — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
+Trust is the certainty that if something goes wrong with your money, a person who speaks your language and understands your context can help you. Revolut's support structure — a chatbot whose Bulgarian is far from perfect, then in-app chat, with no local branches — fails this test entirely. The research revealed that older Bulgarians are sceptical of "internet-only" banks with no Bulgarian physical presence and no local legal entity they can identify with.
 
 #### Feature Overload
 
@@ -429,8 +427,6 @@ Bulgaria's Consumer Protection Act and the EU's Consumer Rights Directive create
 
 ## 7. BulPay Product Definition — Feature Prioritisation Based on Research
 
-This section defines the MVP scope and the UX principles that govern it.
-
 ### 7.1 BulPay Core Value Proposition
 
 > ***"BulPay helps Bulgarians send money to family with confidence, not stress. No jargon. No guessing. Simple, stress-free transfers in Bulgarian — backed by local support you can rely on."***
@@ -476,8 +472,6 @@ This section defines the MVP scope and the UX principles that govern it.
 ---
 
 ### 7.3 UX Principles for the 45+ User
-
-The following principles are non-negotiable design constraints derived directly from user research. They govern every screen in the BulPay prototype.
 
 
 | Principle                         | Implementation                                                                       |
@@ -639,7 +633,7 @@ These are the main risks I see for BulPay, how serious each one is, and what I w
 | Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
 | Data breach / cybersecurity incident                    | Technical   | 🟡 **MED**  | PCI-DSS compliance; E2E encryption; regular pen-testing; incident response plan                    |
 | Customer support cost overruns at scale                 | Operational | 🟢 **LOW**  | Tiered support model; Bulgarian-language FAQ; hire more support staff in Phase 2                        |
-| Regulatory changes (PSD3, DORA)                         | Regulatory  | 🟢 **LOW**  | Active regulatory monitoring; modular compliance architecture                                      |
+| Regulatory changes (PSD3)                               | Regulatory  | 🟢 **LOW**  | Active regulatory monitoring; modular compliance architecture                                      |
 
 
 ---
@@ -652,7 +646,7 @@ If BNB licensing takes longer than 10 months or is denied, BulPay cannot legally
 
 #### 🔴 Tech Anxiety Proving Deeper Than Expected — High Impact
 
-The entire BulPay thesis rests on the belief that simplified UX and local trust are sufficient to bring the 45+ demographic into digital payments. If usability testing reveals persistent anxiety despite design optimisation, the product's core hypothesis fails. The mitigation is already partially in motion: moderated usability sessions with real target users. If H1–H4 hypotheses fail, the product team must iterate before any commercial launch.
+The entire BulPay thesis rests on the belief that simplified UX and local trust are sufficient to bring the 45+ demographic into digital payments. If usability testing reveals persistent anxiety despite design optimisation, the product's core hypothesis fails. If H1–H4 hypotheses fail, the product team must iterate before any commercial launch.
 
 #### 🟡 Competitive Response from Traditional Banks
 
