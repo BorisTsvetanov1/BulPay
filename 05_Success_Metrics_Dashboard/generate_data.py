@@ -69,14 +69,19 @@ HOUR_WEIGHTS = [
     7.0, 7.5, 6.5, 5.0, 3.5, 2.0,   # 18-23 evening
 ]
 
-CHANNELS = ['referral', 'organic', 'paid', 'app_store']
+# Channels from the go-to-market plan (market research, section 8.2). No digital ads.
+#   referral:  a relative or friend who already uses BulPay
+#   community: leaflets and staff in pharmacies and post offices, local events
+#   media:     Bulgarian press, local radio and regional TV
+#   organic:   found BulPay on their own
+CHANNELS = ['referral', 'community', 'media', 'organic']
 
-# Blended acquisition cost by channel (EUR). Paid is expensive; referral is cheap.
+# Blended acquisition cost by channel (EUR). Media is expensive; referral is cheap.
 CHANNEL_CAC_BASE_EUR = {
     'referral':   2.85,
+    'community':  9.85,
+    'media':     15.80,
     'organic':    4.35,
-    'app_store':  6.20,
-    'paid':      15.80,
 }
 
 # Per completed send: (revenue fee EUR, variable processing cost EUR) by payment type.
@@ -166,18 +171,27 @@ def apply_daily_rhythm(users, sessions):
 #  1. USERS
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def _age_weights(month_idx):
-    """45-65 share grows from ~36% to ~46% via word-of-mouth."""
+def _habit_weights(month_idx):
+    """Habits (how often and how much people pay) are drawn from a broader mix than
+    real ages, because not everyone aged 45-65 behaves the same."""
     t = month_idx / 23
     w4565 = 0.36 + 0.10 * t
     rem   = 1 - w4565
     return [rem * 0.33, rem * 0.35, w4565, rem * 0.32]
 
+# Share of each habit group that really is that age. Everyone else is 45-65, the target
+# group. The younger users are mostly relatives who set the app up for a parent.
+REAL_AGE_SHARE = {'18-30': 0.50, '30-45': 0.70, '45-65': 1.0, '65+': 0.70}
+age_rng = random.Random(11)   # own generator, so changing the ages moves no other number
+
+def _real_age(habits):
+    return habits if age_rng.random() < REAL_AGE_SHARE[habits] else '45-65'
+
 def _channel_weights(cohort, t):
-    early = {'18-30': [18,35,32,15], '30-45': [30,30,28,12],
-             '45-65': [42,30,18,10], '65+':   [45,28,17,10]}
-    late  = {'18-30': [28,32,27,13], '30-45': [40,28,22,10],
-             '45-65': [58,24,12,6],  '65+':   [60,22,12,6]}
+    early = {'18-30': [40,12,10,38], '30-45': [42,18,14,26],
+             '45-65': [44,30,16,10], '65+':   [46,32,16,6]}
+    late  = {'18-30': [54,10,8,28],  '30-45': [56,16,10,18],
+             '45-65': [58,24,11,7],  '65+':   [60,25,11,4]}
     return [lerp(e, l, t) for e, l in zip(early[cohort], late[cohort])]
 
 def generate_users():
@@ -193,16 +207,19 @@ def generate_users():
 
         count = target + random.randint(-2, 2)
         count = max(5, count)
-        aw = _age_weights(mi)
+        aw = _habit_weights(mi)
 
         for _ in range(count):
-            cohort = random.choices(AGE_COHORTS, weights=aw)[0]
+            habits = random.choices(AGE_COHORTS, weights=aw)[0]
+            cohort = _real_age(habits)
 
-            os_w = {'18-30':[62,38],'30-45':[55,45],
-                    '45-65':[48,52],'65+':[42,58]}[cohort]
+            # Android leads in every group, most of all among older people
+            # (market research, section 2.3)
+            os_w = {'18-30':[66,34],'30-45':[74,26],
+                    '45-65':[81,19],'65+':[85,15]}[cohort]
             device = random.choices(['Android', 'iOS'], weights=os_w)[0]
 
-            if cohort in ('45-65', '65+'):
+            if habits in ('45-65', '65+'):
                 nc = random.choices([1,2,3,4], weights=[48,32,14,6])[0]
             else:
                 nc = random.choices([1,2,3,4], weights=[38,30,22,10])[0]
@@ -216,7 +233,7 @@ def generate_users():
             noise = random.uniform(0.90, 1.10)
             acquisition_cost_eur = round(max(0.45, acq_base * efficiency * noise), 2)
 
-            tw = list(TIER_WEIGHTS[cohort])
+            tw = list(TIER_WEIGHTS[habits])
             if t > 0.4 and random.random() < 0.12:
                 tw[3] -= 3; tw[1] += 3
             if t > 0.6 and random.random() < 0.18:
@@ -234,6 +251,7 @@ def generate_users():
                 'acquisition_channel': channel,
                 'acquisition_cost_eur': acquisition_cost_eur,
                 '_tier': tier,
+                '_habits': habits,
                 '_mi': mi,
                 '_reg_dt': reg_dt,
             })
@@ -328,7 +346,7 @@ def generate_sessions(users):
         uid    = u['user_id']
         reg    = u['_reg_dt']
         tier   = u['_tier']
-        cohort = u['age_cohort']
+        habits = u['_habits']
         mi     = u['_mi']
         t      = mi / 23
         nc     = int(u['num_linked_cards'])
@@ -409,7 +427,7 @@ def generate_sessions(users):
                     pin = random.choices(
                         PIN_ATTEMPT_VALUES, weights=PIN_ATTEMPT_WEIGHTS)[0]
                     lo_a, hi_a = AMOUNT_RANGES[pt]
-                    if cohort in ('45-65', '65+'):
+                    if habits in ('45-65', '65+'):
                         lo_a *= 1.3
                         hi_a *= 1.4
                     amt = round(random.uniform(lo_a, hi_a), 2)
@@ -436,7 +454,7 @@ def generate_sessions(users):
                     tech = 'true'
                     if step >= 3:
                         lo_a, hi_a = AMOUNT_RANGES[pt]
-                        if cohort in ('45-65', '65+'):
+                        if habits in ('45-65', '65+'):
                             lo_a *= 1.3
                             hi_a *= 1.4
                         amt = round(random.uniform(lo_a, hi_a), 2)
@@ -462,7 +480,7 @@ def generate_sessions(users):
 
             src = random.choice(sources)
             sw_w = {'18-30':[20,80],'30-45':[18,82],
-                    '45-65':[12,88],'65+':[8,92]}[cohort]
+                    '45-65':[12,88],'65+':[8,92]}[habits]
             switched = random.choices(['true','false'], weights=sw_w)[0]
 
             sessions.append({
@@ -530,10 +548,10 @@ def generate_balances(users, sessions):
     for u in users:
         uid    = u['user_id']
         tier   = u['_tier']
-        cohort = u['age_cohort']
+        habits = u['_habits']
         reg    = u['_reg_dt']
 
-        lo, hi = _BAL_INIT[tier][cohort]
+        lo, hi = _BAL_INIT[tier][habits]
         bal = round(random.uniform(lo, hi), 2)
         if tier == 'power' and random.random() < 0.025:
             bal = round(random.uniform(2000, 8000), 2)

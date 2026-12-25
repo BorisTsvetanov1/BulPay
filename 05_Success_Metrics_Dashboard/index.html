@@ -1622,9 +1622,9 @@ const PROCESSING_COST  = 0.25;
 /** Matches generate_data.py when CSV omits per-user acquisition_cost_eur. */
 const CHANNEL_FALLBACK_CAC_EUR = {
   referral:   2.85,
+  community:  9.85,
+  media:     15.80,
   organic:    4.35,
-  app_store:  6.20,
-  paid:      15.80,
 };
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2149,7 +2149,6 @@ function computeActivationRateByChannel(periodUsers, allSessions) {
 }
 
 function formatAcquisitionChannelLabel(key) {
-  if (key === 'app_store') return 'App Store';
   if (key === 'unknown') return 'Unknown';
   return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
@@ -3205,8 +3204,8 @@ function renderGrowthAcquisition(filteredSessions, filteredUsers, filteredOps) {
       const channelColors = {
         referral: '#1D4ED8',
         organic: '#059669',
-        paid: '#7C3AED',
-        app_store: '#0891B2',
+        community: '#7C3AED',
+        media: '#0891B2',
         unknown: '#64748B',
       };
       instActivationByChannel = new Chart(activationCtx.getContext('2d'), {
@@ -3321,8 +3320,8 @@ function renderGrowthAcquisition(filteredSessions, filteredUsers, filteredOps) {
       const channelColors = {
         referral: '#1D4ED8',
         organic: '#059669',
-        paid: '#7C3AED',
-        app_store: '#0891B2',
+        community: '#7C3AED',
+        media: '#0891B2',
         unknown: '#64748B',
       };
       if (channelLegendEl) {
