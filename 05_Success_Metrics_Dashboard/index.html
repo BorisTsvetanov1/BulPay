@@ -902,6 +902,21 @@
       color: var(--color-txt-primary); line-height: 1.1;
       margin-bottom: 6px; letter-spacing: -0.5px;
     }
+    /* Change badges show what they compare on hover, tap or keyboard focus */
+    [data-delta-tip] { cursor: help; }
+    [data-delta-tip]:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+    #delta-tip {
+      position: fixed; z-index: 300;
+      max-width: min(280px, calc(100vw - 16px));
+      padding: 8px 12px;
+      font-size: 12px; line-height: 1.45;
+      color: var(--color-txt-primary);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.14);
+      pointer-events: none;
+    }
     .exec-badge {
       display: inline-flex; align-items: center; gap: 3px;
       font-size: 12px; font-weight: 600;
@@ -1034,7 +1049,7 @@
           <span class="exec-tip-popup" role="tooltip">
             <span class="exec-tip-line exec-tip-muted" id="ex-mau-tip-range"></span>
             <span class="exec-tip-line">MAU reach: users active at least once in the month ÷ users registered by the end of that month.</span>
-            <span class="exec-tip-line exec-tip-muted">Below: reach vs prior month and signup MoM (counts live in New User Registrations).</span>
+            <span class="exec-tip-line exec-tip-muted">Below: change in MAU reach and in signups, latest month vs the month before (counts live in New User Registrations).</span>
           </span>
         </span>
       </div>
@@ -1139,7 +1154,7 @@
               <span class="exec-tip-line"><strong>Headline</strong> = total completed sends ÷ sum of calendar-month MAU (MAU-weighted over your date range).</span>
               <span class="exec-tip-line exec-tip-muted">If MAU shifts by month, this is not the same as averaging the monthly rates—both are valid; this matches “activity per user-month.”</span>
               <span class="exec-tip-line"><strong>Active</strong> = ≥1 session in the month. <strong>Send</strong> = completed payment (funnel step 6). Payment-type filter applies.</span>
-              <span class="exec-tip-line exec-tip-muted">Shaded bands: 0–2 · 2–3 · 3–5. Grey dash = good floor (3). Blue dash = stretch goal (4).</span>
+              <span class="exec-tip-line exec-tip-muted">Shaded bands: 0–2 · 2–3 · 3–5. Dashed line = target (3).</span>
             </span>
           </span>
         </div>
@@ -2411,6 +2426,34 @@ function deltaBadge(cur, prev, higherGood = true, isEur = false, eurDigits = 0) 
   return `<span class="delta ${cls}">${arrow} ${label}</span>`;
 }
 
+/** Latest month in the selected range and the month before it; null if the range is one month. */
+function getLatestTwoMonths() {
+  const { start, end } = getDateRange();
+  const curStart  = new Date(end.getFullYear(), end.getMonth() - 1, 1);
+  const prevStart = new Date(end.getFullYear(), end.getMonth() - 2, 1);
+  if (prevStart < start) return null;
+  const label = d => MONTH_NAMES[d.getMonth()]
+    + (d.getFullYear() !== 2026 ? ` '${String(d.getFullYear()).slice(2)}` : '');
+  return { curStart, prevStart, end, curLabel: label(curStart), prevLabel: label(prevStart) };
+}
+
+/** Adds the comparison behind a change badge as its tooltip (see "Badge tooltip" below). */
+function withDeltaTip(badge, tip) {
+  return badge ? badge.replace('<span ', `<span tabindex="0" data-delta-tip="${tip}" `) : '';
+}
+
+/** E.g. "MoM · Mar vs Feb (58 vs 54)"; empty if the range is one month. */
+function momTip(values) {
+  const months = getLatestTwoMonths();
+  return months ? `MoM · ${months.curLabel} vs ${months.prevLabel} (${values})` : '';
+}
+
+/** Month-over-month badge; the two months and their values are in its tooltip. */
+function setMoMDelta(id, cur, prev, fmt) {
+  const badge = getLatestTwoMonths() && cur != null && prev ? deltaBadge(cur, prev) : '';   /* nothing to compare: no badge */
+  document.getElementById(id).innerHTML = badge && withDeltaTip(badge, momTip(`${fmt(cur)} vs ${fmt(prev)}`));
+}
+
 function monthlyHTML(items) {
   return items.map(([lbl, val]) =>
     `<div class="monthly-item">
@@ -2468,13 +2511,8 @@ function renderNSM(filteredSessions) {
     hero.title = '';
   }
 
-  if (periods.length >= 2) {
-    const last = periods[periods.length - 1].nsm;
-    const prev = periods[periods.length - 2].nsm;
-    momEl.innerHTML = deltaBadge(last, prev, true, false) || '';
-  } else {
-    momEl.innerHTML = '';
-  }
+  const nsmOf = p => (p && p.mau > 0 ? p.nsm : null);
+  setMoMDelta('nsm-mom-delta', nsmOf(periods[periods.length - 1]), nsmOf(periods[periods.length - 2]), v => v.toFixed(2));
 
   drawNSMBullet(nsmOverall);
 
@@ -2715,7 +2753,7 @@ function renderMAU(filteredSessions, filteredUsers) {
     mauSubLine = `Most recent selected month : ${MONTH_NAMES[b.month]}${yrSub}`;
   }
   document.getElementById('mau-sub').textContent = mauSubLine;
-  document.getElementById('mau-delta').innerHTML = deltaBadge(latestRate, prevRate, true, false);
+  setMoMDelta('mau-delta', latestRate, prevRate, v => fmtPct(v, 1));
 
   const ctx = document.getElementById('mau-bar').getContext('2d');
   if (instMauBar) instMauBar.destroy();
@@ -2826,23 +2864,19 @@ function renderFinancialPerformance(filteredSessions, filteredUsers) {
   document.getElementById('atv-hero').textContent = fmtEur(atvTotal, 2);
   document.getElementById('rev-hero').textContent = fmtEurAbbrev(revTotal);
 
-  if (buckets.length >= 2) {
-    const mid = Math.floor(buckets.length / 2);
-    const firstHalf = filteredSessions.filter(s => inRange(parseDate(s.started_at), buckets[0].start, buckets[mid].start));
-    const secondHalf = filteredSessions.filter(s => inRange(parseDate(s.started_at), buckets[mid].start, buckets[buckets.length-1].end));
-    document.getElementById('gmv-delta').innerHTML = deltaBadge(computeGMV(secondHalf), computeGMV(firstHalf), true, true);
-    document.getElementById('atv-delta').innerHTML = deltaBadge(computeATV(secondHalf), computeATV(firstHalf), true, true);
-    document.getElementById('rev-delta').innerHTML = deltaBadge(computeRevenue(secondHalf), computeRevenue(firstHalf), true, true);
-
-    /* Monthly ARPU per half: revenue ÷ user-months, the same basis as the hero number */
-    const userMonths = sessions => new Set(sessions.map(s => {
-      const d = parseDate(s.started_at);
-      return `${s.user_id}|${d.getFullYear()}-${d.getMonth()}`;
-    })).size;
-    const arpuFirst  = computeARPU(computeRevenue(firstHalf),  userMonths(firstHalf));
-    const arpuSecond = computeARPU(computeRevenue(secondHalf), userMonths(secondHalf));
-    document.getElementById('arpu-delta').innerHTML = deltaBadge(arpuSecond, arpuFirst, true, true, 2);
-  }
+  /* Badges: latest month vs the month before. The big numbers cover the whole range. */
+  const months = getLatestTwoMonths();
+  const inMonth = (from, to) => months
+    ? filteredSessions.filter(s => inRange(parseDate(s.started_at), from, to)) : [];
+  const curMonth  = inMonth(months?.curStart, months?.end);
+  const prevMonth = inMonth(months?.prevStart, months?.curStart);
+  const atvOf  = sessions => (completedSends(sessions).length ? computeATV(sessions) : null);
+  const arpuOf = sessions => (sessions.length
+    ? computeARPU(computeRevenue(sessions), new Set(sessions.map(s => s.user_id)).size) : null);
+  setMoMDelta('gmv-delta',  computeGMV(curMonth),     computeGMV(prevMonth),     v => fmtEur(v, 0));
+  setMoMDelta('atv-delta',  atvOf(curMonth),          atvOf(prevMonth),          v => fmtEur(v, 2));
+  setMoMDelta('rev-delta',  computeRevenue(curMonth), computeRevenue(prevMonth), v => fmtEur(v, 0));
+  setMoMDelta('arpu-delta', arpuOf(curMonth),         arpuOf(prevMonth),         v => fmtEur(v, 2));
 
   /* Sparkline data */
   const gmvAtvData = buildGMVSparklinesFromBuckets(filteredSessions, buckets);
@@ -2864,16 +2898,12 @@ function renderFinancialPerformance(filteredSessions, filteredUsers) {
   const toDate = ymToDate(state.toYM);
   const latestTotal = getBalanceAtDate(monthSums, toDate);
 
-  let prevTotal = null;
-  if (buckets.length >= 2) {
-    const prevStart = buckets[Math.floor(buckets.length/2)].start;
-    prevTotal = getBalanceAtDate(monthSums, prevStart);
-  }
+  const prevTotal = months ? getBalanceAtDate(monthSums, months.prevStart) : null;
 
   document.getElementById('bal-total-hero').textContent = fmtEur(latestTotal, 0);
   document.getElementById('bal-total-sub').textContent  =
     `As of ${MONTH_NAMES[toDate.getMonth()]} ${toDate.getFullYear()} · ${filteredUsers.length} filtered users`;
-  document.getElementById('bal-total-delta').innerHTML  = deltaBadge(latestTotal, prevTotal, true, true);
+  setMoMDelta('bal-total-delta', latestTotal, prevTotal, v => fmtEur(v, 0));
 
   /* ARPU hero */
   const totalRev = revTotal;
@@ -3055,7 +3085,9 @@ function renderGrowthAcquisition(filteredSessions, filteredUsers, filteredOps) {
     } else {
       regDeltaEl.innerHTML = '<span class="delta delta-up">▲ from 0</span>';
     }
-    regMomNote.textContent = `${deltaWord} · ${lastLbl} vs ${prevLbl} (${lastB.count.toLocaleString()} vs ${prevB.count.toLocaleString()})`;
+    regDeltaEl.innerHTML = withDeltaTip(regDeltaEl.innerHTML,
+      `${deltaWord} · ${lastLbl} vs ${prevLbl} (${lastB.count.toLocaleString()} vs ${prevB.count.toLocaleString()})`);
+    regMomNote.textContent = '';
   } else {
     regDeltaEl.innerHTML = '<span class="delta delta-flat">—</span>';
     regMomNote.textContent = regBuckets.length === 0
@@ -3590,16 +3622,19 @@ function renderCardEcosystem(filteredSessions, filteredUsers) {
       const i2 = validIdx[validIdx.length - 1], i1 = validIdx[validIdx.length - 2];
       const cur = bilateralSeries[i2], prev = bilateralSeries[i1];
       const dpp = (cur.rate - prev.rate) * 100;
+      const periods = `${PERIOD_DELTA_WORD[state.periodBreakdown]} · ${regChartAxisLabel(bilateralBuckets[i2])} vs ${regChartAxisLabel(bilateralBuckets[i1])}`;
       let rateInner;
       if (Math.abs(dpp) < 0.05) {
-        rateInner = '<span class="delta delta-flat">Same as prior period</span>';
+        rateInner = '<span class="delta delta-flat">No change</span>';
       } else {
         const rateGood = dpp >= 0, cls = rateGood ? 'delta-up' : 'delta-down', arrow = dpp >= 0 ? '▲' : '▼';
         rateInner = `<span class="delta ${cls}">${arrow} ${dpp >= 0 ? '+' : ''}${dpp.toFixed(1)} pp</span>`;
       }
+      rateInner = withDeltaTip(rateInner, `${periods} (${fmtPct(cur.rate, 1)} vs ${fmtPct(prev.rate, 1)})`);
       let senderBlock = '';
       if (prev.senderCount > 0) {
-        const sb = deltaBadge(cur.senderCount, prev.senderCount, true, false);
+        const sb = withDeltaTip(deltaBadge(cur.senderCount, prev.senderCount, true, false),
+          `${periods} (${cur.senderCount.toLocaleString()} vs ${prev.senderCount.toLocaleString()})`);
         if (sb) {
           senderBlock = `<div class="bilateral-stat"><span class="bilateral-stat-h">P2P senders</span>${sb}</div>`;
         }
@@ -3918,7 +3953,7 @@ function renderExecStrip(filteredSessions, filteredUsers) {
   if (prevMAURate !== null && prevMAURate > 0 && latestMAURate !== null) {
     const pct = (latestMAURate - prevMAURate) / prevMAURate * 100;
     reachCls = pct >= 0 ? 'exec-badge-up' : 'exec-badge-down';
-    reachPart = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% reach`;
+    reachPart = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% MoM`;
   }
   let signupPart = null;
   let signupCls = null;
@@ -3937,9 +3972,13 @@ function renderExecStrip(filteredSessions, filteredUsers) {
   } else if (compoundParts.length === 2 && reachCls === signupCls) {
     badgeCls = reachCls;
   }
-  document.getElementById('ex-mau-badge').innerHTML = compoundParts.length
+  const mauBadge = compoundParts.length
     ? `<span class="exec-badge exec-mau-compound ${badgeCls}">${compoundParts.join(' · ')}</span>`
     : '';
+  const signups = rangeGrowth.slice(-2).map(g => g.count);
+  document.getElementById('ex-mau-badge').innerHTML = reachPart && signups.length === 2
+    ? withDeltaTip(mauBadge, momTip(`active ${fmtPct(latestMAURate, 1)} vs ${fmtPct(prevMAURate, 1)}, signups ${signups[1]} vs ${signups[0]}`))
+    : mauBadge;
 
   /* ── 2. Churn Rate ── */
   const allChurnRates = computeMonthlyChurnRates(state.sessions, filteredUserIds);
@@ -3954,8 +3993,9 @@ function renderExecStrip(filteredSessions, filteredUsers) {
     const diff = latestChurn - prevChurn;
     const diffAbs = Math.abs(prevChurn > 0 ? diff / prevChurn * 100 : 0);
     const cls = diff <= 0 ? 'exec-badge-up' : 'exec-badge-down';
-    document.getElementById('ex-churn-badge').innerHTML =
-      `<span class="exec-badge ${cls}">${diff <= 0 ? '▼' : '▲'} ${diffAbs.toFixed(1)}% MoM</span>`;
+    document.getElementById('ex-churn-badge').innerHTML = withDeltaTip(
+      `<span class="exec-badge ${cls}">${diff <= 0 ? '▼' : '▲'} ${diffAbs.toFixed(1)}% MoM</span>`,
+      momTip(`${fmtPct(latestChurn, 1)} vs ${fmtPct(prevChurn, 1)}`));
   } else if (latestChurn !== null) {
     const cls = latestChurn < 0.15 ? 'exec-badge-up' : latestChurn < 0.30 ? 'exec-badge-warn' : 'exec-badge-down';
     const lbl = latestChurn < 0.15 ? 'Low' : latestChurn < 0.30 ? 'Moderate' : 'High';
@@ -3995,8 +4035,9 @@ function renderExecStrip(filteredSessions, filteredUsers) {
     if (prevRev > 0) {
       const pct = (lastRev - prevRev) / prevRev * 100;
       const cls = pct >= 0 ? 'exec-badge-up' : 'exec-badge-down';
-      document.getElementById('ex-revenue-badge').innerHTML =
-        `<span class="exec-badge ${cls}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% MoM</span>`;
+      document.getElementById('ex-revenue-badge').innerHTML = withDeltaTip(
+        `<span class="exec-badge ${cls}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% MoM</span>`,
+        momTip(`${fmtEur(lastRev, 0)} vs ${fmtEur(prevRev, 0)}`));
     } else {
       document.getElementById('ex-revenue-badge').innerHTML = '';
     }
@@ -4183,6 +4224,53 @@ window.addEventListener('resize', () => {
   drawFunnel(computeFunnel(fs));
   drawRegistrationFunnel(computeRegistrationFunnel(getFilteredOps(), getFilteredUsers(), state.sessions));
 });
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BADGE TOOLTIP — hover, tap or keyboard focus on any change badge
+═══════════════════════════════════════════════════════════════════════ */
+(function initDeltaTip() {
+  const tip = document.createElement('div');
+  tip.id = 'delta-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let owner = null;
+
+  const hide = () => {
+    if (owner) owner.removeAttribute('aria-describedby');
+    owner = null;
+    tip.hidden = true;
+  };
+  const show = badge => {
+    if (badge === owner) return;
+    hide();
+    owner = badge;
+    badge.setAttribute('aria-describedby', 'delta-tip');
+    tip.textContent = badge.dataset.deltaTip;
+    tip.hidden = false;
+    place();
+  };
+  const place = () => {
+    if (!owner) return;
+    if (!owner.isConnected) { hide(); return; }
+    const b = owner.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    const screenW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const below = b.bottom + 6 + t.height <= window.innerHeight;
+    tip.style.left = `${Math.max(8, Math.min(b.left, screenW - t.width - 8))}px`;
+    tip.style.top  = `${below ? b.bottom + 6 : b.top - t.height - 6}px`;
+  };
+  const onEnter = e => {
+    const badge = e.target.closest?.('[data-delta-tip]');
+    if (badge) show(badge); else hide();
+  };
+  if (window.matchMedia('(hover: hover)').matches) document.addEventListener('mouseover', onEnter);
+  document.addEventListener('focusin', onEnter);
+  document.addEventListener('pointerdown', onEnter);   /* phones: tap a badge to open, tap elsewhere to close */
+  document.addEventListener('focusout', e => { if (e.target === owner) hide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', hide);
+})();
 
 /* ═══════════════════════════════════════════════════════════════════════
    INIT
