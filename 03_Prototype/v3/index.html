@@ -501,7 +501,12 @@
         hFaqTitle:'Frequently Asked Questions',
         hContactTitle:'Contact Support',
         hSendMessage:'Send a Message',
-        hMessageSent:"Message sent! We'll get back to you within 24 hours.",
+        hMessageSent:"Message sent! We'll get back to you within 4 working hours.",
+        hEmail:'Email',
+        hPhone:'Phone',
+        hPhoneHours:'Mon–Fri, 9:00–18:00 (Sofia time)',
+        hResponseTime:'Response time',
+        hResponseTimeVal:'Within 4 working hours',
         hFaq1Q:'How do I send money?',
         hFaq1A:'Tap the Send tab at the bottom, choose a recipient, enter the amount and confirm with your PIN. Transfers arrive instantly.',
         hFaq2Q:'How do I add a new card?',
@@ -653,7 +658,12 @@
         hFaqTitle:'Често задавани въпроси',
         hContactTitle:'Свържете се с нас',
         hSendMessage:'Изпратете съобщение',
-        hMessageSent:'Съобщението е изпратено! Ще отговорим до 24 часа.',
+        hMessageSent:'Съобщението е изпратено! Ще отговорим до 4 работни часа.',
+        hEmail:'Имейл',
+        hPhone:'Телефон',
+        hPhoneHours:'Пон–Пет, 9:00–18:00 (софийско време)',
+        hResponseTime:'Време за отговор',
+        hResponseTimeVal:'До 4 работни часа',
         hFaq1Q:'Как да изпратя пари?',
         hFaq1A:'Натиснете „Изпрати" в долната лента, изберете получател, въведете сумата и потвърдете с PIN. Преводите пристигат незабавно.',
         hFaq2Q:'Как да добавя нова карта?',
@@ -1396,7 +1406,7 @@
                   </svg>
                 </div>
                 <div>
-                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>Email</div>
+                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>{t('hEmail')}</div>
                   <div style={{fontSize:T.bodySmall, fontWeight:W.semibold, color:C.txtPrimary}}>support@bulpay.bg</div>
                 </div>
               </div>
@@ -1412,9 +1422,9 @@
                   </svg>
                 </div>
                 <div>
-                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>Phone</div>
+                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>{t('hPhone')}</div>
                   <div style={{fontSize:T.bodySmall, fontWeight:W.semibold, color:C.txtPrimary}}>+359 2 000 000</div>
-                  <div style={{fontSize:T.caption, color:C.txtMuted, marginTop:2}}>Mon–Fri, 9:00–18:00 (Sofia time)</div>
+                  <div style={{fontSize:T.caption, color:C.txtMuted, marginTop:2}}>{t('hPhoneHours')}</div>
                 </div>
               </div>
               <div style={{height:1, background:C.rowBorder, marginBottom:14}}/>
@@ -1429,8 +1439,8 @@
                   </svg>
                 </div>
                 <div>
-                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>Response time</div>
-                  <div style={{fontSize:T.bodySmall, fontWeight:W.semibold, color:C.txtPrimary}}>Within 24 hours</div>
+                  <div style={{fontSize:T.caption, color:C.txtMuted, marginBottom:2}}>{t('hResponseTime')}</div>
+                  <div style={{fontSize:T.bodySmall, fontWeight:W.semibold, color:C.txtPrimary}}>{t('hResponseTimeVal')}</div>
                 </div>
               </div>
             </WhiteBox>
