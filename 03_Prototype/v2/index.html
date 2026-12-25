@@ -279,15 +279,15 @@
     ];
 
     const SEED_TX = [
-      { id:'t1', cid:'c1', who:'Andrea Lopez',     ini:'AL', amt:35,   dir:'out', date:'2026-01-14', st:'Completed' },
+      { id:'t1', cid:'c1', who:'Maria Petrova',     ini:'MP', amt:35,   dir:'out', date:'2026-01-14', st:'Completed' },
       { id:'t2', cid:'c1', who:'Boris Tsvetanov',     ini:'BT', amt:120,   dir:'in', date:'2025-12-22', st:'Completed' },
-      { id:'t3', cid:'c1', who:'Benjamin Parker',       ini:'BP', amt:24.50,   dir:'out', date:'2026-01-03', st:'Completed' },
+      { id:'t3', cid:'c1', who:'Aleksander Dimitrov',       ini:'AD', amt:24.50,   dir:'out', date:'2026-01-03', st:'Completed' },
 
     ];
 
     const RECIPIENTS = [
-      { id:'r1', name:'Andrea Lopez',    phone:'+359 88 000 001', ini:'AL' },
-      { id:'r2', name:'Benjamin Parker',    phone:'+359 88 000 002', ini:'BP' },
+      { id:'r1', name:'Maria Petrova',    phone:'+359 88 000 001', ini:'MP' },
+      { id:'r2', name:'Aleksander Dimitrov',    phone:'+359 88 000 002', ini:'AD' },
       { id:'r3', name:'Boris Tsvetanov',       phone:'+359 88 000 003', ini:'BT' },
     ];
 
@@ -297,8 +297,8 @@
     const Store = {
       cards:   ()  => { try { return JSON.parse(localStorage.getItem('bp_c'))  || SEED_CARDS; } catch { return SEED_CARDS; } },
       setCards:(v) => { try { localStorage.setItem('bp_c', JSON.stringify(v));  } catch {} },
-      tx:      ()  => { try { return JSON.parse(localStorage.getItem('bp_t'))  || SEED_TX;    } catch { return SEED_TX;    } },
-      addTx:   (t) => { const a=Store.tx(); try { localStorage.setItem('bp_t', JSON.stringify([t,...a])); } catch {} },
+      tx:      ()  => { try { return JSON.parse(localStorage.getItem('bp_t2'))  || SEED_TX;    } catch { return SEED_TX;    } },
+      addTx:   (t) => { const a=Store.tx(); try { localStorage.setItem('bp_t2', JSON.stringify([t,...a])); } catch {} },
       draft:   ()  => { try { return JSON.parse(sessionStorage.getItem('bp_d'))|| null;        } catch { return null; } },
       setDraft:(v) => { try { sessionStorage.setItem('bp_d', JSON.stringify(v));} catch {} },
       delDraft:()  => { try { sessionStorage.removeItem('bp_d');                } catch {} },
@@ -834,8 +834,7 @@
           </div>
           {/* Name + date */}
           <div style={{flex:1, minWidth:0}}>
-            <div style={{fontSize:T.h3, fontWeight:W.medium, color:C.txtPrimary,
-                         overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>
+            <div style={{fontSize:T.h3, fontWeight:W.medium, color:C.txtPrimary, lineHeight:1.3}}>
               {tx.who}
             </div>
             <div style={{fontSize:T.body, color:C.txtMuted, marginTop:2}}>{fmtDate(tx.date)}</div>
