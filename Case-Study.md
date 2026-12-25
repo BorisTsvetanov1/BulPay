@@ -146,7 +146,7 @@ After two rounds of testing, I shifted focus to answering a harder question: **i
 
 I started by identifying the **North Star Metric (NSM)**: the single number that best captures whether BulPay is delivering real value to its users. For BulPay, that is **transactions completed per active user per month** — because a user who keeps sending money is a user who trusts the product. All other metrics were evaluated in relation to how well they predict or explain movement in the NSM.
 
-From there I synthesised a longlist of candidate metrics, prioritised it, and grouped the final **29 metrics into seven sections**:
+From there I synthesised a longlist of candidate metrics, prioritised it, and grouped the final **30 metrics into seven sections**:
 
 - **Health Pulse:** transactions per active user (NSM), Monthly Active Users (MAU) and cohort retention - the metrics that tell you whether the product is fundamentally working.
 - **Financial Performance:** gross and average transaction value, revenue, revenue per user and money under management.
@@ -154,7 +154,7 @@ From there I synthesised a longlist of candidate metrics, prioritised it, and gr
 - **Growth & Acquisition:** registrations, channel split, onboarding funnel and activation rate by channel.
 - **User Behaviour & Card Ecosystem:** session heatmap, payment frequency, time to first payment, linked cards and bilateral transactions.
 - **Payment Flow & Quality:** send-payment funnel, time to complete, PIN attempts and post-commit success rate.
-- **Trust, Safety & Compliance:** crash rate, uptime, KYC pass rate and regulatory incidents.
+- **Trust, Safety & Compliance:** crash rate, uptime, KYC pass rate, regulatory incidents and Net Promoter Score.
 
 I then built a **single-page interactive HTML dashboard** using Chart.js and PapaParse. BulPay is not a live product, so the dashboard runs on **simulated data**: four CSV files covering 768 users and 28,044 sessions from April 2024 to March 2026, generated to represent a realistic early-growth curve. The dashboard can be filtered by month range, device, age group and payment type, and broken down by week, month or quarter.
 

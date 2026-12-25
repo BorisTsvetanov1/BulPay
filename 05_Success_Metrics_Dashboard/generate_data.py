@@ -522,6 +522,40 @@ def generate_sessions(users):
     return sessions
 
 
+# Survey question: "How likely are you to recommend BulPay?" (0-10).
+# Per tier: chance of answering, then the share of promoters (9-10), passives (7-8), detractors (0-6)
+NPS_ANSWERS = {
+    'power':   (0.60, [72, 20, 8]),
+    'regular': (0.50, [62, 26, 12]),
+    'casual':  (0.35, [50, 32, 18]),
+    'dormant': (0.15, [30, 35, 35]),
+    'churned': (0.10, [15, 35, 50]),
+}
+
+
+def simulate_nps_survey(users, sessions):
+    """Asks each user once, in a month they used the app after the month they joined.
+    Uses its own random generator, so no other simulated number changes."""
+    rng = random.Random(23)
+    active_months = defaultdict(set)
+    for s in sessions:
+        active_months[s['user_id']].add(s['started_at'][:7])
+    for u in users:
+        u['nps_month'] = u['nps_score'] = ''
+        months = sorted(m for m in active_months[u['user_id']] if m > u['registered_at'][:7])
+        response_rate, weights = NPS_ANSWERS[u['_tier']]
+        if not months or rng.random() >= response_rate:
+            continue
+        month = rng.choice(months)
+        maturity = calendar_t(datetime.strptime(month, '%Y-%m'))
+        promoters, passives, detractors = weights
+        group = rng.choices(['promoter', 'passive', 'detractor'],
+                            weights=[promoters + 14 * maturity, passives, detractors])[0]
+        u['nps_month'] = month
+        u['nps_score'] = rng.choice({'promoter': [9, 10, 10], 'passive': [7, 8, 8],
+                                     'detractor': [3, 4, 5, 5, 6, 6]}[group])
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 #  3. BALANCES
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -657,6 +691,7 @@ if __name__ == '__main__':
     print("Generating sessions …")
     SESSIONS = generate_sessions(USERS)
     assign_regular_recipients(USERS, SESSIONS)
+    simulate_nps_survey(USERS, SESSIONS)
     print(f"  Sessions: {len(SESSIONS)}")
 
     print("Generating balances …")
@@ -672,7 +707,7 @@ if __name__ == '__main__':
     write_csv('bulpay_users.csv', USERS,
         ['user_id','registered_at','age_cohort','device_os',
          'num_linked_cards','default_payment_source','acquisition_channel',
-         'acquisition_cost_eur'])
+         'acquisition_cost_eur','nps_month','nps_score'])
 
     write_csv('bulpay_sessions.csv', SESSIONS,
         ['session_id','user_id','started_at','hour_of_day','day_of_week',

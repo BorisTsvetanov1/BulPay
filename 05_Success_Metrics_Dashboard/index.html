@@ -771,7 +771,14 @@
       .zone7-legend-threshold { font-size: 12px; }
     }
     /* ─── Zone 8 · Trust, Safety & Compliance ──────────────────────── */
-    .zone8-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+    .zone8-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+    .zone8-grid .ops-tile { padding: 28px 14px; }
+    @media (min-width: 901px) and (max-width: 1240px) {
+      /* Five cards don't fit on one row here: three on top, two below, no empty space */
+      .zone8-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .zone8-grid > .ops-tile { grid-column: span 2; }
+      .zone8-grid > .ops-tile:nth-child(n+4) { grid-column: span 3; }
+    }
     .ops-tile { text-align: center; padding: 28px 24px; }
     .ops-tile .kpi-hero { font-size: 44px; margin-bottom: 4px; }
     .ops-badge {
@@ -1577,6 +1584,14 @@
         <div id="incidents-badge"></div>
       </div>
 
+      <!-- Net Promoter Score -->
+      <div class="card ops-tile">
+        <div class="card-label">Net Promoter Score (NPS)</div>
+        <div class="kpi-hero" id="nps-hero">—</div>
+        <div class="kpi-sub" id="nps-sub">Target 50</div>
+        <div id="nps-badge"></div>
+      </div>
+
     </div>
   </section>
 
@@ -2285,6 +2300,18 @@ function computeTimeToFirstPayment(filteredUsers, allSessions) {
     else                 bins[5]++;
   });
   return { labels: ['0–1 d','2–3 d','4–7 d','8–14 d','15–30 d','30+ d'], bins };
+}
+
+/** NPS = % promoters (9-10) minus % detractors (0-6) among the survey answers in the period. */
+const NPS_TARGET = 50;   /* market research, section 8.5 */
+function computeNPS(filteredUsers, start, end) {
+  const scores = filteredUsers
+    .filter(u => u.nps_month && inRange(ymToDate(u.nps_month), start, end))
+    .map(u => Number(u.nps_score));
+  if (!scores.length) return { score: null, answers: 0 };
+  const promoters  = scores.filter(n => n >= 9).length;
+  const detractors = scores.filter(n => n <= 6).length;
+  return { score: Math.round((promoters - detractors) / scores.length * 100), answers: scores.length };
 }
 
 function computeCardsPerUser(users) {
@@ -3903,6 +3930,21 @@ function renderTrustSafety(filteredOps) {
   incBadge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
 }
 
+function renderNPS(filteredUsers) {
+  const { start, end } = getDateRange();
+  const { score, answers } = computeNPS(filteredUsers, start, end);
+  document.getElementById('nps-hero').textContent = score !== null ? String(score) : '—';
+  document.getElementById('nps-sub').textContent = score !== null
+    ? `Target ${NPS_TARGET} · ${answers.toLocaleString()} answers`
+    : 'No answers in this period';
+  const badge = document.getElementById('nps-badge');
+  if (score !== null) {
+    const cls = score >= NPS_TARGET ? 'ops-badge-good' : score >= 30 ? 'ops-badge-warn' : 'ops-badge-bad';
+    const lbl = score >= NPS_TARGET ? 'On Target' : 'Below Target';
+    badge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+  } else { badge.innerHTML = ''; }
+}
+
 /* ═══════════════════════════════════════════════════════════════════════
    EXECUTIVE STRIP RENDERER
 ═══════════════════════════════════════════════════════════════════════ */
@@ -4173,6 +4215,7 @@ function renderAll() {
 
   /* Zone 8 — Trust, Safety & Compliance */
   renderTrustSafety(filteredOps);
+  renderNPS(getFilteredUsers());
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
