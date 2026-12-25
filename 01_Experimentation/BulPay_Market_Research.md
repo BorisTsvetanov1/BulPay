@@ -52,7 +52,7 @@ Primary research conducted with 10 participants from the target segment confirme
 
 ### 2.1 Market Size & Growth
 
-Bulgaria sits at a fascinating crossroads: a European Union member state with high smartphone penetration but one of the lowest digital payment adoption rates in the EU. This lag is not a sign of a failed market — it is a sign of an untapped one.
+Bulgaria sits at a fascinating crossroads: a European Union member state with high smartphone penetration but one of the lowest digital payment adoption rates in the EU.
 
 - **Card payments keep growing.** BORICA processed 457.1 million ATM and POS payments in 2025, worth about €20.2 billion. That is 16% more payments and 13.1% more value than in 2024. *Source: [BNB Annual Report 2025](https://www.bnb.bg/bnbweb/groups/public/documents/bnb_publication/anual_report_2025_en.pdf), p. 16.*
 - **Instant transfers are growing even faster.** Bulgarians and businesses made 35.2 million instant transfers in levs in 2025, up 56% on 2024. *Source: same report, p. 16.*
@@ -66,7 +66,7 @@ Bulgaria sits at a fascinating crossroads: a European Union member state with hi
 
 ### 2.2 Cash vs. Digital Payment Adoption
 
-A defining characteristic of BulPay's opportunity is the extent to which cash persists as the default for this segment. This is not merely a preference — it is a rational behaviour driven by the failure of digital alternatives.
+A defining characteristic of BulPay's opportunity is the extent to which cash persists as the default for this segment.
 
 - Utility bill payments via EasyPay remain predominantly cash-based among the 45+ demographic, largely because online payment fees discourage digital alternatives.
 - Users have normalised friction in digital banking. They do not actively search for alternatives because they do not believe better alternatives exist.
@@ -102,7 +102,7 @@ A defining characteristic of BulPay's opportunity is the extent to which cash pe
 
 ## 3. Target Audience Deep-Dive — The Older Bulgarian User (45+)
 
-This is the most critical section of the BulPay research. The entire product thesis rests on the claim that this segment is real, underserved, and reachable. The following is built on primary research: 10 qualitative user interviews conducted using the Mom Test framework, and the resulting user persona.
+The following is built on primary research: 10 qualitative user interviews conducted using the Mom Test framework, and the resulting user persona.
 
 ### 3.1 Demographic Overview
 
@@ -194,8 +194,6 @@ Understanding where exactly the 45+ user experiences friction is essential for p
 
 ## 4. Problem Validation — Why Current Solutions Are Failing This Segment
 
-The BulPay opportunity is not speculative. It is the direct consequence of two parallel market failures — one from the incumbent banks, one from the challenger neobanks — that happen to leave the same demographic entirely unserved.
-
 ### 4.1 The Dual Failure Framework
 
 Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for entirely different reasons — which is precisely what creates the gap BulPay can fill.
@@ -236,7 +234,7 @@ None of the major Bulgarian bank apps have been meaningfully updated with access
 
 #### Complexity & Foreign Identity
 
-Revolut, despite its low fees, is experienced as a foreign product by older Bulgarians. The onboarding process — KYC with document scanning and multiple verification steps — creates immediate friction for users who are not digitally confident. The product was designed for urban millennials in Western Europe. It shows.
+Revolut, despite its low fees, is experienced as a foreign product by older Bulgarians. The onboarding process — KYC with document scanning and multiple verification steps — creates immediate friction for users who are not digitally confident. The product was designed for urban millennials in Western Europe.
 
 #### Absence of Local Trust
 
@@ -349,7 +347,7 @@ BulPay Positioning Map
 
 ## 6. Regulatory & Compliance Landscape — Bulgaria Specific
 
-Regulatory readiness is not a backlog item for BulPay — it is a prerequisite for launch and a core component of the trust story. Bulgaria's regulatory environment is shaped by EU-level directives and implemented through Bulgarian national law. This section outlines the key obligations BulPay must satisfy before it can legally offer payment services.
+Bulgaria's regulatory environment is shaped by EU-level directives and implemented through Bulgarian national law. This section outlines the key obligations BulPay must satisfy before it can legally offer payment services.
 
 ### 6.1 Payment Institution License — Bulgarian National Bank (BNB)
 
@@ -426,13 +424,12 @@ Bulgaria's Consumer Protection Act and the EU's Consumer Rights Directive create
 
 - Licensing is the **critical-path dependency:** no licensed PI = no legal product. Begin preparation immediately upon securing seed funding.
 - Appoint a Bulgarian payments compliance specialist as an early hire or retained advisor — not an afterthought.
-- BulPay's consumer-friendly, transparent, locally-supported product design is itself a **compliance asset**: it aligns with the spirit of PSD2 and consumer protection law.
 
 ---
 
 ## 7. BulPay Product Definition — Feature Prioritisation Based on Research
 
-Every feature decision in BulPay is anchored to a validated user pain point or a confirmed value from primary research. This section defines the MVP scope and the UX principles that govern it.
+This section defines the MVP scope and the UX principles that govern it.
 
 ### 7.1 BulPay Core Value Proposition
 
@@ -535,7 +532,7 @@ Sending money stays free for any amount, including above €150, because fees ar
 
 ## 8. Go-to-Market Strategy
 
-BulPay's go-to-market strategy must be fundamentally different from a standard fintech launch. The 45+ Bulgarian tech-shy user does not scroll LinkedIn, does not respond to digital ads, and does not browse the App Store looking for payment alternatives. They must be reached where they already are — physically, socially, and emotionally.
+BulPay's go-to-market strategy must be fundamentally different from a standard fintech launch. The 45+ Bulgarian tech-shy user does not scroll LinkedIn, does not respond to digital ads, and does not browse the App Store looking for payment alternatives.
 
 ### 8.1 Core GTM Principle — Trust Before Acquisition
 
@@ -641,7 +638,7 @@ These are the main risks I see for BulPay, how serious each one is, and what I w
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |
 | Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
 | Data breach / cybersecurity incident                    | Technical   | 🟡 **MED**  | PCI-DSS compliance; E2E encryption; regular pen-testing; incident response plan                    |
-| Customer support cost overruns at scale                 | Operational | 🟢 **LOW**  | Tiered support model; Bulgarian-language FAQ; hire support staff in Phase 2                        |
+| Customer support cost overruns at scale                 | Operational | 🟢 **LOW**  | Tiered support model; Bulgarian-language FAQ; hire more support staff in Phase 2                        |
 | Regulatory changes (PSD3, DORA)                         | Regulatory  | 🟢 **LOW**  | Active regulatory monitoring; modular compliance architecture                                      |
 
 
@@ -665,13 +662,11 @@ DSK, UniCredit, or UBB could, in theory, launch a 'simplified 45+ app' in respon
 
 ## 10. Key Findings & Strategic Recommendation
 
-This section synthesises the full research into a single, defensible strategic recommendation for BulPay's path forward.
-
 ### 10.1 Summary of Key Research Findings
 
 - The 45+ Bulgarian demographic **(~1.90 million people aged 45–64, ~30% of the population)** is underserved by every current digital payment provider, for different but complementary reasons.
 - Traditional banks offer local trust but fail on fees, UX, and stability. Neobanks offer low fees and good UX but fail on local trust and accessibility for this segment.
-- Primary research (10 Mom Test interviews) confirmed that **fees and psychological anxiety** are the two dominant pain points — not speed, as initially hypothesised. This is a direct and important pivot in product direction.
+- Primary research (10 Mom Test interviews) confirmed that **fees and psychological anxiety** are the two dominant pain points — not speed, as initially hypothesised.
 - Users in this segment are **not digitally incapable — they are digitally anxious.** They use bank apps and Revolut today. The barrier is emotional, not technical.
 - The BulPay white space — free transfers of any amount + high local trust + simple UX + Bulgarian support — is currently **unoccupied** by any player in the market.
 - The family referral channel is the most credible acquisition path: younger relatives drive adoption, removing the most significant discovery and trust barrier.
