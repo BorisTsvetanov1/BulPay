@@ -235,8 +235,8 @@
       btnPrimary:'#2563EB',
       btnShadow: '0 6px 20px rgba(37,99,235,.38)',
       white:     '#FFFFFF',
-      avatarBg:  'rgb(221, 230, 245)',
-      avatarTxt: '#5B6B8A',
+      avatarBg:  '#2563EB',
+      avatarTxt: '#FFFFFF',
       txtPrimary:'#111827',
       txtSecond: '#374151',
       txtMuted:  '#4B5563',
@@ -301,7 +301,7 @@
     const RECIPIENTS = [
       { id:'r1', name:'Andrea Petrova',    phone:'+359 88 000 001', ini:'AP', photo:'avatars/andrea-petrova.png' },
       { id:'r2', name:'Alexander Dimov',    phone:'+359 88 000 002', ini:'AD', photo:'avatars/alexander-dimov.png' },
-      { id:'r3', name:'Boris Tsvetanov',       phone:'+359 88 000 003', ini:'BT', photo:'avatars/boris-tsvetanov.png' },
+      { id:'r3', name:'Boris Tsvetanov',       phone:'+359 88 000 003', ini:'BT' },
     ];
     const PHOTO_BY_NAME = Object.fromEntries(RECIPIENTS.map(r => [r.name, r.photo]));
 
@@ -318,8 +318,8 @@
         Store.setCards(next);
         return next;
       },
-      tx:      ()  => { try { return JSON.parse(localStorage.getItem('bp_t3'))  || SEED_TX;    } catch { return SEED_TX;    } },
-      addTx:   (t) => { const a=Store.tx(); try { localStorage.setItem('bp_t3', JSON.stringify([t,...a])); } catch {} },
+      tx:      ()  => { try { return JSON.parse(localStorage.getItem('bp_t4'))  || SEED_TX;    } catch { return SEED_TX;    } },
+      addTx:   (t) => { const a=Store.tx(); try { localStorage.setItem('bp_t4', JSON.stringify([t,...a])); } catch {} },
       draft:   ()  => { try { return JSON.parse(sessionStorage.getItem('bp_d'))|| null;        } catch { return null; } },
       setDraft:(v) => { try { sessionStorage.setItem('bp_d', JSON.stringify(v));} catch {} },
       delDraft:()  => { try { sessionStorage.removeItem('bp_d');                } catch {} },
