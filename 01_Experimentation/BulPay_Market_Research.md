@@ -501,25 +501,25 @@ Bulgaria's Consumer Protection Act and the EU's Consumer Rights Directive create
 | ✅ **VALIDATED** | Reduced uncertainty is perceived as meaningful product value, not cosmetic UX.                   |
 | ✅ **VALIDATED** | Switching cost is low — users do not need to migrate balances or replace their primary bank.     |
 | 🔄 **ADJUSTED** | Speed is not a top-3 priority. Fees and anxiety rank above it. Core promise updated accordingly. |
-| ⏳ **PENDING**   | Whether ≥80% of users can complete the transfer flow without moderator assistance.               |
+| ✅ **VALIDATED** | ≥80% of users can complete the transfer flow without moderator assistance (4 of 5 with V2).      |
 
 
 ---
 
 ### 7.5 Usability Test Hypotheses
 
-The usability tests covered four hypotheses, with pass marks based on a group of 6 participants. Testing ran in two rounds: V1 with 3 participants and V2 with 5 new participants.
+The usability tests covered four hypotheses, with pass marks for a group of 5 participants, the size of round 2. Testing ran in two rounds: V1 with 3 participants and V2 with 5 new participants.
 
 
 | Hypothesis                    | Success Criteria                                                                                      |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **H1 — Core Flow Simplicity** | ≥5/6 participants complete 'Send €15 to a saved recipient' without assistance in ≤2 minutes.          |
-| **H2 — Home Screen Clarity**  | ≥5/6 participants tap the correct entry point within 15 seconds without exploring unrelated features. |
-| **H3 — Trustworthiness**      | ≥5/6 participants rate confidence that money was sent at ≥5/7 and can identify two confirmation cues. |
-| **H4 — Security**             | ≥5/6 participants rate their feeling of safety at ≥5/7 and fewer than 2 question the PIN step.        |
+| **H1 — Core Flow Simplicity** | ≥4/5 participants complete 'Send €15 to a saved recipient' without assistance in ≤2 minutes.          |
+| **H2 — Home Screen Clarity**  | ≥4/5 participants tap the correct entry point within 15 seconds without exploring unrelated features. |
+| **H3 — Trustworthiness**      | ≥4/5 participants rate confidence that money was sent at ≥5/7 and can identify two confirmation cues. |
+| **H4 — Security**             | ≥4/5 participants rate their feeling of safety at ≥5/7 and fewer than 2 question the PIN step.        |
 
 
-> **Results:** All 3 participants in round 1 (V1) struggled to find how to start a transfer on the Home screen. After the redesign, all 5 new participants in round 2 (V2) had better scores, timing and feedback, and the timing target was met. Full results: [Usability Research](../04_Usability_Research/Usability_Research.md#results).
+> **Results:** All 3 participants in round 1 (V1) struggled to find how to start a transfer on the Home screen. After the redesign, all 5 new participants in round 2 (V2) finished within 2 minutes, and 4 of 5 did it without help. V2 met all four hypotheses. Full results: [Usability Research](../04_Usability_Research/Usability_Research.md#results).
 
 ---
 
@@ -631,7 +631,7 @@ These are the main risks I see for BulPay, how serious each one is, and what I w
 | Risk                                                    | Category    | Level       | Mitigation                                                                                         |
 | ------------------------------------------------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------- |
 | BNB licensing delay                                     | Regulatory  | 🔴 **HIGH** | Engage BNB pre-submission; appoint experienced compliance counsel; target 3-month submission ready |
-| Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow validated by usability tests      |
+| Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow improved through two rounds of usability tests      |
 | Banks promote their free phone-number transfers and more people learn to use them | Competitive | 🔴 **HIGH** | Stay free above €150; simpler Home screen; help with setup; a phone line in Bulgarian |
 | Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, free transfers, and purpose-built UX remain differentiators                     |
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |

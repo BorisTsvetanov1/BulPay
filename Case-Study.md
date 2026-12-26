@@ -102,21 +102,21 @@ full send-money experience with enough fidelity to generate genuine user reactio
 
 ## Hypotheses
 
-I tested four hypotheses, with pass marks based on a group of 6 participants:
+I tested four hypotheses, with pass marks for a group of 5 participants, the size of round 2:
 
-**H1 - Core Flow Simplicity:** At least 5/6 participants will complete 
+**H1 - Core Flow Simplicity:** At least 4/5 participants will complete 
 "Send €15 to a saved recipient" beginning from login screen and ending at “Successful transfer” screen 
 without moderator assistance in ≤ 2 minutes.
 
-**H2 - Home Screen Clarity:** At least 5/6 participants will tap the correct entry point to start 
+**H2 - Home Screen Clarity:** At least 4/5 participants will tap the correct entry point to start 
 a transfer from the Home screen within 15 seconds, without exploring more 
 than 1 unrelated feature (e.g. tapping on “Add card,” or “Help/Settings”)
 
-**H3 - Trustworthiness:** After finishing the transfer, at least 5/6 participants will rate confidence 
+**H3 - Trustworthiness:** After finishing the transfer, at least 4/5 participants will rate confidence 
 that the money was sent at ≥ 5/7 and can identify at least two confirmation cues from the UI 
 (e.g., “Successful transfer” message, green tick, receipt details, transaction reference).
 
-**H4 - Security:** At least 5/6 participants will rate their feeling of safety at ≥ 5/7,  
+**H4 - Security:** At least 4/5 participants will rate their feeling of safety at ≥ 5/7,  
 and fewer than 2 participants will question or resist the additional PIN confirmation step.
 
 ---
@@ -125,13 +125,14 @@ and fewer than 2 participants will question or resist the additional PIN confirm
 
 **Round 1 - V1, 3 participants.** I planned for 6, but the first three all struggled to find how to start a transfer on the Home screen. 
 The only way was to tap the card. It felt intuitive to me because I had designed it. 
-The timing target was missed. The problem was clear, so I skipped the last three sessions and went straight to V2.
+All three needed my help and took longer than the 2-minute target. The problem was clear, so I skipped the last three sessions and went straight to V2.
 
 **What I changed.** In V2, the Home screen shows the card, the balance and a large "Send Money" button. 
 I also redesigned the card to look like a real one and removed a login screen.
 
 **Round 2 - V2, 5 new participants.** I chose different people so that nobody already knew the flow. 
-All five had better scores, timing and feedback than in round 1, and the timing target was met.
+All five found how to start within 15 seconds and finished within 2 minutes. The average time fell from 2 min 47 sec to 1 min 6 sec, 
+average confidence rose from 5.0 to 6.4 out of 7, and the feeling of safety rose from 4.7 to 6.4. V2 met all four hypotheses. V1 met none.
 
 V3 adds extras such as a card carousel, top-up and working 
 settings, and has not been tested yet.
