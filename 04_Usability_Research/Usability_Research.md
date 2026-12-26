@@ -123,6 +123,8 @@ The interviews were in Bulgarian and the quotes are translated.
 
 > *"Nice app."*
 
+> *"I like that there are no fees here."*
+
 > *"Very intuitive and easy to use wallet app."*
 
 > *"Great app overall."*
