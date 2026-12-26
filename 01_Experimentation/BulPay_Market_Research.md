@@ -185,6 +185,8 @@ Understanding where exactly the 45+ user experiences friction is essential for p
 ### 3.6 Preferred Communication & Support Channels
 
 - **Phone calls** to a Bulgarian-speaking support agent are the gold standard for issue resolution. Live chat is acceptable. Email and chatbot are not.
+- 4 of the 10 interviewees avoided Revolut's support because they don't speak English.
+- All 6 interviewees who had contacted a Bulgarian bank's support were unhappy with it, mainly because of the long waiting times.
 - **In-person or video-call onboarding assistance** would be a significant trust-builder for first-time users.
 - **Trusted peer referral** (especially from adult children) is the channel my interviewees trusted most.
 
@@ -214,7 +216,7 @@ Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for e
 
 #### High Fees
 
-For a low-income user like George, bank transfer fees are not a minor inconvenience — they are a monthly drain. Sending money weekly to multiple family members at local bank rates creates a material and avoidable cost. This directly drives cash-based workarounds (e.g. physical EasyPay visits, paying rent with cash, etc.) that consume time and effort.
+For a low-income user like George, bank transfer fees are not a minor inconvenience — they are a monthly drain. Sending money weekly to multiple family members at local bank rates creates a material and avoidable cost. This directly drives cash-based workarounds (e.g. physical EasyPay visits, paying rent with cash, etc.) that consume time and effort. 4 of the 10 interviewees have no Bulgarian bank account because of the fees, and are usually paid their salary in cash.
 
 Bank apps do offer one free option, blink P2P, but it is only guaranteed free up to €150. Above that, each bank sets its own price. Larger transfers, such as rent, are the ones most likely to cost money.
 
@@ -249,13 +251,14 @@ Revolut's breadth of features — crypto, savings vaults, travel insurance, stoc
 Based on 10 qualitative user interviews using the Mom Test framework, the following pain point hierarchy was established:
 
 
-| Rank | Pain Point                                               | Interview Frequency |
-| ---- | -------------------------------------------------------- | ------------------- |
-| 1st  | High fees on bank transfers                              | 10/10 participants  |
-| 2nd  | Anxiety and psychological stress during digital payments | 10/10 participants  |
-| 3rd  | App crashes and instability                              | 8/10 participants   |
-| 4th  | Distrust of foreign or unfamiliar financial services     | 7/10 participants   |
-| 5th  | Password/PIN overload across multiple apps               | 6/10 participants   |
+| Rank | Pain Point                                                                          | Interview Frequency |
+| ---- | ----------------------------------------------------------------------------------- | ------------------- |
+| 1st  | High fees at Bulgarian banks                                                        | 9/10 participants   |
+| 2nd  | Anxiety when paying: not confident on their first Revolut transfer                  | 9/10 participants   |
+| 3rd  | Too many passwords and PINs across apps                                             | 8/10 participants   |
+| 4th  | Problems paying online with Bulgarian banks (freezing windows, confusing SMS codes) | 8/10 participants   |
+| 5th  | Confusing bank apps                                                                 | 8/10 participants   |
+| 6th  | Distrust of foreign or unfamiliar financial services                                | 7/10 participants   |
 
 
 > *Note: Speed of payment was initially hypothesised as a top-3 priority. Interviews revealed it ranks lower than fees and anxiety. This finding directly shaped BulPay's core promise: 'simple, **stress-free** payments' rather than 'simple, **fast** payments'.*
