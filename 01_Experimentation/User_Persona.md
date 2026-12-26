@@ -9,7 +9,7 @@
 | **Occupation** | Cashier        |
 | **Nationality** | Bulgarian     |
 | **Location** | Sofia, Bulgaria  |
-| **Income**   | Low level income |
+| **Income**   | Low              |
 
 ---
 
