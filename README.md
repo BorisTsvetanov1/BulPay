@@ -28,4 +28,4 @@ I recommend reviewing the artifacts in the following order:
 8. [Iteration log — what changed between V1, V2 and V3, and why](./04_Usability_Research/Usability_Research.md#iteration-log)
 
 ## About me
-Boris Tsvetanov | Product Management | https://www.linkedin.com/in/boris-tsvetanov/ | boris.tsvetanov98@gmail.com
+Boris Tsvetanov | Aspiring Product Manager | https://www.linkedin.com/in/boris-tsvetanov/ | boris.tsvetanov98@gmail.com
