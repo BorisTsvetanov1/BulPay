@@ -704,10 +704,10 @@ The transfer flow is: login → home screen → select recipient → enter amoun
 
 BulPay should be **stopped or paused** if any of the following is true:
 
-- ❌ Usability testing shows <4/6 participants completing the transfer flow without assistance.
-- ❌ Post-Phase 1 D30 retention is below 25% for two consecutive months.
-- ❌ BNB licensing is denied and no BaaS alternative is viable.
-- ❌ A major Bulgarian bank launches a credible simplified app for 45+ within 6 months of BulPay's soft launch.
+- Usability testing shows <4/6 participants completing the transfer flow without assistance.
+- Post-Phase 1 D30 retention is below 25% for two consecutive months.
+- BNB licensing is denied and no BaaS alternative is viable.
+- A major Bulgarian bank launches a credible simplified app for 45+ within 6 months of BulPay's soft launch.
 
 ---
 
