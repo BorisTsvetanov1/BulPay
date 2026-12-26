@@ -82,10 +82,10 @@ The pass mark is 4 out of 5 participants (80%).
 
 | Hypothesis | V1 | V2 |
 |---|---|---|
-| **H1 - Core Flow Simplicity** | ❌ **Not met (0/3).** I had to help all 3, and all took longer than 2 minutes | ✅ **Met (4/5).** All 5 finished within 2 minutes, and 4 did it without help. I had to remind P3 of the task |
+| **H1 - Core Flow Simplicity** | ❌ **Not met (0/3).** I had to help all 3, and all took longer than 2 minutes | ✅ **Met (4/5).** All 5 finished within 2 minutes, and 4 did it without help. I had to remind one participant of the task |
 | **H2 - Home Screen Clarity** | ❌ **Not met (0/3).** Nobody found how to start within 15 seconds | ✅ **Met (5/5).** Everyone found how to start within 15 seconds |
-| **H3 - Trustworthiness** | ❌ **Not met (2/3).** P3 rated confidence 4/7 and named one cue | ✅ **Met (4/5).** Everyone rated confidence 6/7 or higher. P3 named only one cue |
-| **H4 - Security** | ❌ **Not met (2/3).** P3 rated safety 4/7. Nobody questioned the second PIN | ✅ **Met (5/5).** Everyone rated safety 5.5/7 or higher, and nobody questioned the second PIN |
+| **H3 - Trustworthiness** | ❌ **Not met (2/3).** One participant rated confidence 4/7 and named one cue | ✅ **Met (4/5).** Everyone rated confidence 6/7 or higher. One participant named only one cue |
+| **H4 - Security** | ❌ **Not met (2/3).** One participant rated safety 4/7. Nobody questioned the second PIN | ✅ **Met (5/5).** Everyone rated safety 5.5/7 or higher, and nobody questioned the second PIN |
 
 ### Key finding: it was not clear how to start a transfer
 
@@ -93,68 +93,56 @@ In V1, the only way to start a transfer was to tap the card on the Home screen. 
 
 In V2, the Home screen opens directly on the card, the available balance and a large **"Send Money"** button. The next step is now written on the screen, so users no longer have to guess it.
 
-### Round 1 session notes (V1)
+### Round 1: patterns across 3 people (V1)
+
+| Topic | Pattern |
+|---|---|
+| **Starting a transfer** | All 3 got stuck on the Home screen and needed my help |
+| **Main distractions** | "Add Card" confused all 3, and 2 of 3 tapped "View Balance" first |
+| **What convinced them** | All 3 named the green tick |
+| **Second PIN** | Nobody questioned it, and 1 of 3 said it gave reassurance |
+| **Compared with their usual app** | All 3 said similar, and 1 of them found it somewhat confusing |
 
 The interviews were in Bulgarian and the quotes are translated.
 
-| | P1 | P2 | P3 |
-|---|---|---|---|
-| **Finished without help** | No | No | No |
-| **Total time** | 2 min 45 sec | 2 min 25 sec | 3 min 10 sec |
-| **Found how to start within 15 seconds** | No, over a minute | No, over a minute | No |
-| **What they tapped first** | "View Balance", then the card | "Add Card" and the "Select payment method" text | "View Balance", then "Add Card" |
-| **Confidence that the money was sent** | 5/7 | 6/7 | 4/7 |
-| **Feeling of safety** | 5/7 | 5/7 | 4/7 |
-| **Confirmation cues they named** | Green tick, "Payment sent" message | Green tick, recipient's name, amount | Green tick |
-| **Second PIN step** | Good and easy | Wanted it, as it gave reassurance. A fingerprint would be even better | Did not question it |
-| **Compared with their usual payment apps** | Similar to the good ones, on the easier side | Similar, because the logic is the same | Similar, but somewhat confusing |
-| **Where they got stuck** | Found "Add Card" and the words "Select payment method" confusing. Briefly wondered whether there was enough money in the account | Opened "Add Card" and tried to add the recipient as a card | Mainly on the Home screen, which was very confusing |
+> *"There aren't many steps and it can be done quickly."* (on why the app felt easy)
 
-The main difficulty was at the start, on the Home screen. P1 and P2 trusted the payment once it was sent, while P3 was less sure.
+> *"That it happens right away and there is no fee."* (on what would make them use the app)
 
-> *"There aren't many steps and it can be done quickly."* (P1, on why the app felt easy)
+> *"Everything is very easy if you have the person's name."* (on sending money)
 
-> *"That it happens right away and there is no fee."* (P1, on what would make them use the app)
+### Round 2: patterns across 5 people (V2)
 
-> *"Everything is very easy if you have the person's name."* (P2, on sending money)
+| Topic | Pattern |
+|---|---|
+| **Starting a transfer** | 3 of 5 went straight to "Send Money", and the other 2 looked around briefly first |
+| **Where they hesitated** | 3 of 5 nowhere, 1 slightly on the Home screen, and 1 forgot the task and needed a reminder |
+| **What convinced them** | All 5 named the green tick, 3 of 5 the receipt, and 2 of 5 the success message |
+| **Second PIN** | Nobody questioned it |
+| **Compared with their usual app** | All 5 found it easy to use, or easier than their current apps |
 
-### Round 2 session notes (V2)
+> *"Nice app."*
 
-| | P1 | P2 | P3 | P4 | P5 |
-|---|---|---|---|---|---|
-| **Finished without help** | Yes | Yes | No, needed a small nudge and a reminder of the task | Yes | Yes |
-| **Total time** | 1 min | 1 min 14 sec | 1 min 37 sec | 38 sec | 1 min 3 sec |
-| **Found how to start within 15 seconds** | Yes | Yes | Yes | Yes | Yes |
-| **What they did before "Send Money"** | Nothing else | Scrolled down to the recent transactions | Opened the Cards screen | Nothing else | Nothing else |
-| **Confidence that the money was sent** | 6.5/7 | 6.5/7 | 6/7 | 7/7 | 6/7 |
-| **Feeling of safety** | 6.5/7 | 7/7 | 6/7 | 7/7 | 5.5/7 |
-| **Confirmation cues they named** | Green tick, "Your payment was successful", receipt | Green tick, "Your payment was successful" | Green tick | Green tick, receipt | Green tick, receipt |
-| **Second PIN step** | Did not question it | Did not question it | Did not question it | Did not question it | Did not question it |
-| **Compared with their usual payment apps** | Very easy to use | Very easy to use | Easier to use | Much easier to use | Much easier to use |
-| **Where they hesitated** | Nowhere | Slightly on the Home screen, perhaps because they expected no recent transactions in a new app | Forgot the task and explored the app out of curiosity | Nowhere | Nowhere |
+> *"Very intuitive and easy to use wallet app."*
 
-> *"Nice app."* (P4)
+> *"Great app overall."*
 
-> *"Very intuitive and easy to use wallet app."* (P5)
+**Request from one participant:** an overview of several cards on the Home screen. This is why V3 has a card carousel.
 
-> *"Great app overall."* (P2)
-
-**Request from P2:** an overview of several cards on the Home screen. This is why V3 has a card carousel.
-
-### What the V1 notes showed and what V2 does
+### What V1 showed and what V2 does
 
 | Finding in V1 | In V2 |
 |---|---|
-| "Add Card" drew P2 and P3 away from sending money | The Home screen has no "Add Card" button. "Send Money" is the main action |
-| "Select payment method" was unclear, and P2 tapped the text itself | The instruction is gone from the Home screen |
-| P1 and P3 tapped "View Balance" first, and P2 preferred to see the balance without tapping | The available balance is always visible on the Home screen |
-| P2 would have tapped the card if it had shown their name | The card shows the cardholder's name |
+| "Add Card" drew 2 of 3 participants away from sending money | The Home screen has no "Add Card" button. "Send Money" is the main action |
+| "Select payment method" was unclear, and one participant tapped the text itself | The instruction is gone from the Home screen |
+| 2 of 3 participants tapped "View Balance" first, and the third preferred to see the balance without tapping | The available balance is always visible on the Home screen |
+| One participant would have tapped the card if it had shown their name | The card shows the cardholder's name |
 
-**Idea for a later version:** P1 in round 1 wanted a notification once the recipient has received the money.
+**Idea for a later version:** one participant in round 1 wanted a notification once the recipient has received the money.
 
 ### What I'd improve in my test setup
 
-- **Ask a more concrete last question.** "What would need to be true for you to use this for a real transfer?" was too abstract. P1 and P2 in round 1 answered literally, for example "to have money on the card".
+- **Ask a more concrete last question.** "What would need to be true for you to use this for a real transfer?" was too abstract. Two participants in round 1 answered literally, for example "to have money on the card".
 - **Say that the recipient is already saved.** I forgot to mention this before the task.
 - **Explain the starting point in the scenario.** Participants should know that the app is already set up, with a card added, money in it and recent transactions.
 - **Keep the task visible.** One V2 participant forgot the task and started exploring. A written task card would prevent that.
@@ -187,7 +175,7 @@ The main difficulty was at the start, on the Home screen. P1 and P2 trusted the 
 
 | What changed | Why |
 |---|---|
-| Swipeable card carousel | In round 2, P2 wanted to see several cards on the Home screen |
+| Swipeable card carousel | In round 2, one participant wanted to see several cards on the Home screen |
 | Top-up, card details and persistent card freeze | More complete experience |
 | Working Settings and Help screens | More complete experience |
 | New logo and recipient photos | Visual polish |
