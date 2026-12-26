@@ -1,8 +1,7 @@
 # BulPay - A Digital Wallet for Tech-Shy Adults in Bulgaria
 
 > A product management case study covering problem definition, market discovery, user  
-> research, experiment design, prototyping, usability testing, iteration and success metrics dashboard  
-> **Status:** Core case study complete. Next step: usability testing of prototype V3.
+> research, experiment design, prototyping, usability testing, iteration and success metrics dashboard
 
 ---
 
