@@ -1135,6 +1135,7 @@
           <span class="exec-tip-popup" role="tooltip">
             <span class="exec-tip-line">Lifetime value after costs (gross margin) ÷ acquisition cost: how much you earn for each euro spent on acquiring users.</span>
             <span class="exec-tip-line exec-tip-muted">Healthy SaaS-style benchmark is often ≥ 3 : 1; below 1 means you pay more to acquire than you expect to earn back.</span>
+            <span class="exec-tip-line exec-tip-muted">Counts payment costs only, not fixed costs such as salaries and support.</span>
           </span>
         </span>
       </div>
@@ -3040,7 +3041,7 @@ function renderUnitEconomics(filteredSessions, filteredUsers) {
     : 'Insufficient churn data';
   if (ltv > 0 && ltvCacRatio > 0) {
     const ltvCls = ltvCacRatio >= 3 ? 'delta-up' : ltvCacRatio >= 1.5 ? 'delta-warn' : 'delta-down';
-    const ltvLbl = ltvCacRatio >= 3 ? 'Healthy payback' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
+    const ltvLbl = ltvCacRatio >= 3 ? 'Above benchmark' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
     document.getElementById('ltv-delta').innerHTML = `<span class="delta ${ltvCls}">${ltvLbl}</span>`;
   } else {
     document.getElementById('ltv-delta').innerHTML = '';
@@ -3054,7 +3055,7 @@ function renderUnitEconomics(filteredSessions, filteredUsers) {
   if (ltvCacRatio > 0) {
     cacSubEl.textContent = `LTV:CAC ratio: ${ltvCacRatio.toFixed(1)}:1`;
     const cls = ltvCacRatio >= 3 ? 'delta-up' : ltvCacRatio >= 1.5 ? 'delta-warn' : 'delta-down';
-    const badgeLbl = ltvCacRatio >= 3 ? 'Healthy payback' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
+    const badgeLbl = ltvCacRatio >= 3 ? 'Above benchmark' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
     ratioEl.innerHTML = `<span class="delta ${cls}">${badgeLbl}</span>`;
   } else {
     cacSubEl.textContent = 'LTV:CAC ratio: —';
@@ -4104,7 +4105,7 @@ function renderExecStrip(filteredSessions, filteredUsers) {
     const ratio = ltv / cacExec;
     document.getElementById('ex-ltvcac-hero').textContent = ratio.toFixed(1) + ' : 1';
     const cls = ratio >= 3 ? 'exec-badge-up' : ratio >= 1.5 ? 'exec-badge-warn' : 'exec-badge-down';
-    const lbl = ratio >= 3 ? 'Healthy payback' : ratio >= 1.5 ? 'Below benchmark' : 'At risk';
+    const lbl = ratio >= 3 ? 'Above benchmark' : ratio >= 1.5 ? 'Below benchmark' : 'At risk';
     document.getElementById('ex-ltvcac-badge').innerHTML = `<span class="exec-badge ${cls}">${lbl}</span>`;
   } else {
     document.getElementById('ex-ltvcac-hero').textContent = '—';

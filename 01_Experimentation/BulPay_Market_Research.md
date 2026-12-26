@@ -525,7 +525,30 @@ The usability tests covered four hypotheses, with pass marks for a group of 5 pa
 
 ### 7.6 Business Model (Assumptions to Test)
 
-Sending money stays free for any amount, including above €150, because fees are one of this audience's main pain points. BulPay could earn from utility companies and shops that receive payments, and later from users who opt in to a subscription tier with extra features. I focused this MVP on the user problem first, so the next step would be to test whether businesses would pay.
+Sending money stays free for any amount, including above €150, because fees are one of this audience's main pain points. Each free transfer still costs BulPay money, so something else has to pay for it. My first idea is utility companies, which would pay BulPay a small fee for each bill paid through the app.
+
+These numbers are from March 2026, the last month of my simulated data:
+
+| Per active user, per month                      | Amount     |
+| ----------------------------------------------- | ---------- |
+| Fees from utility companies (1 bill, €1.65 each) | +€1.67     |
+| Cost of processing the bill                     | −€0.47     |
+| Cost of 1.7 free transfers (€0.23 each)         | −€0.39     |
+| **Left over**                                   | **€0.81**  |
+
+One support agent costs about €1,600 a month (average salary plus employer contributions). The number of users needed to pay for that depends on the fee:
+
+| Fee per bill  | Active users needed | Share of the 175,000 reachable market |
+| ------------- | ------------------- | ------------------------------------- |
+| €1.65         | about 2,000         | 1.1%                                  |
+| €1.20         | about 4,500         | 2.6%                                  |
+| €0.85 or less | never breaks even   | –                                     |
+
+**Riskiest assumption:** utility companies will pay more than €0.85 per bill. For comparison, EasyPay's standard merchant contract charges 1.2% of a cash payment, which is €0.84 on a €70 bill. *Source: [EasyPay and ePay.bg merchant contract](https://www.epay.bg/v3main/img/contract_epay_easypay.pdf), Appendix 1.*
+
+**Launch:** through a licensed partner, so BulPay doesn't have to hold €125,000 in capital before the model is proven.
+
+**Not included:** the partner's fee, the rest of the team, and the cost of finding new users. Shop payments and an optional subscription could add income later. The dashboard shows higher revenue because it simulates a fully launched business, including shop payments.
 
 ---
 
@@ -633,6 +656,7 @@ These are the main risks I see for BulPay, how serious each one is, and what I w
 | BNB licensing delay                                     | Regulatory  | 🔴 **HIGH** | Engage BNB pre-submission; appoint experienced compliance counsel; target 3-month submission ready |
 | Tech anxiety proves deeper than expected — low adoption | Market      | 🔴 **HIGH** | Family-referral onboarding; assisted setup sessions; 3-step flow improved through two rounds of usability tests      |
 | Banks promote their free phone-number transfers and more people learn to use them | Competitive | 🔴 **HIGH** | Stay free above €150; simpler Home screen; help with setup; a phone line in Bulgarian |
+| Utility companies pay too little per bill to cover free transfers | Commercial | 🔴 **HIGH** | Ask 3-5 utility companies before launch; test an optional subscription |
 | Traditional bank launches simplified 45+ product        | Competitive | 🟡 **MED**  | BulPay's independence, free transfers, and purpose-built UX remain differentiators                     |
 | Fraud or payment errors erode trust                     | Operational | 🟡 **MED**  | Freeze card; PIN confirmation; real-time notifications; local support SLA <4 hrs                   |
 | Revolut opens branches or in-person support in Bulgaria | Competitive | 🟡 **MED**  | Local brand trust and physical community presence cannot be replicated quickly                     |
@@ -647,7 +671,7 @@ These are the main risks I see for BulPay, how serious each one is, and what I w
 
 #### 🔴 Regulatory Licensing Delay — Highest Impact Risk
 
-If BNB licensing takes longer than 10 months or is denied, BulPay cannot legally offer payment services in Bulgaria. This is an existential risk. Mitigation requires engaging a specialist Bulgarian payments counsel at least 12 months before intended launch, and ensuring all submission documentation is prepared to institutional-grade standard from the outset. An alternative pre-launch strategy — operating as a technology showcase using a partner PI's license (via a BaaS arrangement) — should be explored as a fallback.
+If BNB licensing takes longer than 10 months or is denied, BulPay cannot legally offer payment services in Bulgaria. This is an existential risk. Mitigation requires engaging a specialist Bulgarian payments counsel at least 12 months before intended launch, and ensuring all submission documentation is prepared to institutional-grade standard from the outset. Launching through a licensed partner reduces this risk and is the preferred route.
 
 #### 🔴 Tech Anxiety Proving Deeper Than Expected — High Impact
 
@@ -674,9 +698,9 @@ DSK, UniCredit, or UBB could, in theory, launch a 'simplified 45+ app' in respon
 
 ### 10.2 Strategic Recommendation
 
-> ✅ **RECOMMENDATION: PROCEED**
+> ✅ **RECOMMENDATION: PROCEED TO THE NEXT TEST**
 >
-> The BulPay opportunity is real, time-sensitive, and defensible — conditional on the requirements listed in Section 10.3.
+> The user problem is real: 9 of 10 interviewees complained about high bank fees, and all 5 people who tested V2 sent money within 2 minutes. The business model is not tested yet. Before any launch, BulPay needs to test V3 and find out whether utility companies would pay.
 
 ---
 
@@ -694,9 +718,9 @@ The transfer flow is: login → home screen → select recipient → enter amoun
 
 | | Goal | What we'd do | Move on when |
 |---|---|---|---|
-| **Now** | Prove the main flow works | Test V3 with 5-6 people from the target group and fix what blocks them | At least 5 out of 6 send money without help in 2 minutes or less |
-| **Next** | Prove people come back | Get the licence, or work with a licensed partner. Then launch with 200-500 users in Sofia through family referrals | At least 40% are still active after 30 days and make 3 transactions a month |
-| **Later** | Grow and test the business model | Add utility bill payments, expand to Plovdiv and Varna, test an optional subscription | Businesses are willing to pay, and retention holds in the new cities |
+| **Now** | Prove the main flow works and that someone would pay | Test V3 with 5-6 people from the target group and fix what blocks them. Ask 3-5 utility companies what they pay per bill today | At least 5 out of 6 send money without help in 2 minutes or less, and at least one utility company would pay more than €0.85 per bill |
+| **Next** | Prove people come back | Work with a licensed partner, or get the licence. Then launch with 200-500 users in Sofia through family referrals | At least 40% are still active after 30 days and make 3 transactions a month |
+| **Later** | Grow and test the business model | Add utility bill payments, expand to Plovdiv and Varna, test an optional subscription | Bill payments cover the cost of free transfers, and retention holds in the new cities |
 
 ---
 
@@ -707,6 +731,7 @@ BulPay should be **stopped or paused** if any of the following is true:
 - Usability testing shows <4/6 participants completing the transfer flow without assistance.
 - Post-Phase 1 D30 retention is below 25% for two consecutive months.
 - BNB licensing is denied and no BaaS alternative is viable.
+- No utility company would pay more than €0.85 per bill, and no other income covers the free transfers.
 - A major Bulgarian bank launches a credible simplified app for 45+ within 6 months of BulPay's soft launch.
 
 ---
