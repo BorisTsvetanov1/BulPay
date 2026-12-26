@@ -105,7 +105,7 @@ In V2, the Home screen opens directly on the card, the available balance and a l
 
 The interviews were in Bulgarian and the quotes are translated.
 
-> *"There aren't many steps and it can be done quickly."* (on why the app felt easy)
+> *"Nice prototype, but the home screen is confusing."*
 
 > *"That it happens right away and there is no fee."* (on what would make them use the app)
 
@@ -126,6 +126,8 @@ The interviews were in Bulgarian and the quotes are translated.
 > *"Very intuitive and easy to use wallet app."*
 
 > *"Great app overall."*
+
+> *"There aren't many steps and it can be done quickly."* (on why the app felt easy)
 
 **Request from one participant:** an overview of several cards on the Home screen. This is why V3 has a card carousel.
 
