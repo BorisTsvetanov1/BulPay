@@ -177,7 +177,7 @@ Understanding where exactly the 45+ user experiences friction is essential for p
 ### 3.5 Financial Literacy & Banking Habits
 
 - Some interviewees didn't know that their salaries can be received via digital wallets like Revolut — they perceive these as supplementary tools, not primary banking infrastructure.
-- Investment and savings behaviour remains firmly within traditional bank accounts. BulPay does not need to compete here at MVP stage.
+- BulPay does not need to offer savings or investments at MVP stage.
 - Utility bill payments are frequently made in cash at EasyPay physical terminals — specifically to avoid online fees. This is an opportunity: if BulPay can eliminate or significantly reduce bill payment fees, it becomes immediately valuable.
 
 ---
@@ -208,6 +208,8 @@ Traditional Bulgarian banks and neobanks like Revolut fail the 45+ segment for e
 | **Local Trust**                               | High                    | High                    | High                    | Low              | **High**               |
 | **Bulgarian Support**                         | Branches and phone line | Branches and phone line | Branches and phone line | Chatbot first    | **Full**               |
 | **Card Aggregation**                          | No                      | No                      | No                      | Partial          | **Yes (core feature)** |
+
+Local trust is relative: 7 of my 10 interviewees distrust foreign services, but 4 of 10 also completely distrust Bulgarian banks. Being a Bulgarian company is not enough, so BulPay also has to be fair and clear.
 
 
 ---
@@ -664,7 +666,7 @@ DSK, UniCredit, or UBB could, in theory, launch a 'simplified 45+ app' in respon
 - The 45+ Bulgarian demographic **(~1.90 million people aged 45–64, ~30% of the population)** is underserved by every current digital payment provider, for different but complementary reasons.
 - Traditional banks offer local trust but fail on fees, UX, and stability. Neobanks offer low fees and good UX but fail on local trust and accessibility for this segment.
 - Primary research (10 Mom Test interviews) confirmed that **fees and psychological anxiety** are the two dominant pain points — not speed, as initially hypothesised.
-- Users in this segment are **not digitally incapable — they are digitally anxious.** They use bank apps and Revolut today. The barrier is emotional, not technical.
+- Users in this segment are **not digitally incapable — they are digitally anxious.** Most already use a bank app or Revolut. The barrier is emotional, not technical.
 - The BulPay white space — free transfers of any amount + high local trust + simple UX + Bulgarian support — is currently **unoccupied** by any player in the market.
 - The family referral channel is the most credible acquisition path: younger relatives drive adoption, removing the most significant discovery and trust barrier.
 
