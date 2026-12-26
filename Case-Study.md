@@ -155,9 +155,7 @@ From there I synthesised a longlist of candidate metrics, prioritised it, and gr
 - **Payment Flow & Quality:** send-payment funnel, time to complete, PIN attempts and post-commit success rate.
 - **Trust, Safety & Compliance:** crash rate, uptime, KYC pass rate, regulatory incidents and Net Promoter Score.
 
-I then built a **single-page interactive HTML dashboard** using Chart.js and PapaParse. BulPay is not a live product, so the dashboard runs on **simulated data**: four CSV files covering 768 users and 28,044 sessions from April 2024 to March 2026, generated to represent a realistic early-growth curve. The dashboard can be filtered by month range, device, age group and payment type, and broken down by week, month or quarter.
-
-The visual design uses the **exact same color tokens and typography as the BulPay prototype** — a deliberate signal that the dashboard and the product are one coherent system, not two separate artefacts.
+I then built a **single-page interactive HTML dashboard** using Chart.js and PapaParse. BulPay is not a live product, so the dashboard runs on **simulated data**: four CSV files covering 768 users and 28,044 sessions from April 2024 to March 2026, generated to represent a realistic early-growth curve.
 
 📁 *See:* [05_Success_Metrics_Dashboard](05_Success_Metrics_Dashboard/)
 
