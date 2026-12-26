@@ -11,7 +11,6 @@ To understand the complete picture of the problem start with the [Case-Study.md]
 - **Found a critical usability problem:** all 3 people who tested V1 struggled to find how to start a transfer on the Home screen.
 - **Fixed it and retested with new people:** V2 put a large "Send Money" button on the Home screen. The average time fell from 2 min 47 sec to 1 min 6 sec, all 5 new participants finished within the 2-minute target, and 4 of 5 did it without help. In V1, nobody did.
 - **Defined how success would be measured:** a North Star Metric and a 30-metric interactive dashboard, built on simulated data.
-- **Next:** usability testing of V3, the current version.
 
 I recommend reviewing the artifacts in the following order:
 
