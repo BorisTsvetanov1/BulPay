@@ -121,8 +121,6 @@ The interviews were in Bulgarian and the quotes are translated.
 | **Second PIN** | Nobody questioned it |
 | **Compared with their usual app** | All 5 found it easy to use, or easier than their current apps |
 
-> *"Nice app."*
-
 > *"I like that there are no fees here."*
 
 > *"Very intuitive and easy to use wallet app."*
@@ -132,6 +130,8 @@ The interviews were in Bulgarian and the quotes are translated.
 > *"There aren't many steps and it can be done quickly."* (on why the app felt easy)
 
 **Request from one participant:** an overview of several cards on the Home screen. This is why V3 has a card carousel.
+
+**Follow-up with one participant:** they found the process of sending money very clear, and would prefer BulPay over other fintech apps.
 
 ### What V1 showed and what V2 does
 
