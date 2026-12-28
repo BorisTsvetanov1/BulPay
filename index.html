@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BulPay — Prototype Versions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(160deg, #EEF2F8 0%, #E2E8F0 100%);
+      color: #1E293B;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+    .container {
+      max-width: 560px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem 0;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: 0.9375rem;
+      color: #64748B;
+      margin: 0 0 1rem 0;
+      line-height: 1.45;
+    }
+    .intro {
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      margin: 0 0 0.75rem 0;
+    }
+    .intro-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin: 0 0 2rem 0;
+    }
+    .intro-links a {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: #2563EB;
+    }
+    .intro-links a:focus-visible {
+      outline: 2px solid #3B82F6;
+      outline-offset: 2px;
+    }
+    .section {
+      margin: 0;
+    }
+    .section + .section {
+      margin-top: 2rem;
+    }
+    .section-heading {
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #334155;
+      margin: 0 0 0.75rem 0;
+    }
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .version-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.5rem 1.625rem;
+      background: #fff;
+      border-radius: 12px;
+      text-decoration: none;
+      color: inherit;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .version-card:hover {
+      border-color: #94A3B8;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .version-card:focus-visible {
+      outline: 2px solid #3B82F6;
+      outline-offset: 2px;
+    }
+    .version-card.disabled {
+      opacity: 0.75;
+      pointer-events: none;
+      cursor: default;
+    }
+    .version-card__body {
+      min-width: 0;
+      flex: 1;
+    }
+    .version-card .label {
+      display: block;
+      font-size: calc(1rem + 1pt);
+      font-weight: 600;
+      color: #1E293B;
+      margin: 0 0 0.375rem 0;
+      letter-spacing: -0.01em;
+    }
+    .version-card .desc {
+      font-size: calc(0.8125rem + 1pt);
+      color: #64748B;
+      margin: 0;
+      line-height: 1.45;
+    }
+    .version-card .badge {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #94A3B8;
+      background: #F1F5F9;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      margin-top: 0.5rem;
+    }
+    .version-card__arrow {
+      flex-shrink: 0;
+      font-size: calc(1.125rem + 1pt);
+      color: #CBD5E1;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .version-card:hover .version-card__arrow {
+      color: #64748B;
+      transform: translateX(2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>BulPay Interactive Artifacts</h1>
+    <p class="subtitle">Clickable prototypes showing iteration from user testing and feedback.</p>
+    <p class="intro">By <strong>Boris Tsvetanov</strong>. BulPay is a project I used to learn product management: a digital wallet concept for older Bulgarians who are not confident with technology.</p>
+    <p class="intro-links">
+      <a href="https://github.com/BorisTsvetanov1/BulPay/blob/main/Case-Study.md">Read the case study</a>
+      <a href="https://github.com/BorisTsvetanov1/BulPay">GitHub repository</a>
+    </p>
+
+    <nav class="section" aria-labelledby="prototypes-heading">
+      <h2 id="prototypes-heading" class="section-heading">Prototypes</h2>
+      <div class="card-list">
+        <a href="03_Prototype/v1/index.html" class="version-card">
+          <div class="version-card__body">
+            <span class="label">Version 1</span>
+            <p class="desc">First draft, testing send money core flow</p>
+          </div>
+          <span class="version-card__arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="03_Prototype/v2/index.html" class="version-card">
+          <div class="version-card__body">
+            <span class="label">Version 2</span>
+            <p class="desc">Rebuilt with insights from V1 usability testing</p>
+          </div>
+          <span class="version-card__arrow" aria-hidden="true">→</span>
+        </a>
+        <a href="03_Prototype/v3/index.html" class="version-card">
+          <div class="version-card__body">
+            <span class="label">Version 3</span>
+            <p class="desc">Adds a card carousel, top-up and working settings</p>
+          </div>
+          <span class="version-card__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </nav>
+
+    <nav class="section" aria-labelledby="analytics-heading">
+      <h2 id="analytics-heading" class="section-heading">Analytics</h2>
+      <div class="card-list">
+        <a href="05_Success_Metrics_Dashboard/index.html" class="version-card">
+          <div class="version-card__body">
+            <span class="label">BulPay Dashboard</span>
+            <p class="desc">Measuring success metrics from simulated sessions</p>
+          </div>
+          <span class="version-card__arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</body>
+</html>

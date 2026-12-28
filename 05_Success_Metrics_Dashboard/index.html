@@ -1,0 +1,4372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BulPay · Success Metrics Dashboard</title>
+  <link rel="icon" href="../03_Prototype/v3/bulpay-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    /* ─── CSS Variables ────────────────────────────────────────────── */
+    :root {
+      --color-bg:            #EEF2F8;
+      --color-surface:       #FFFFFF;
+      --color-primary:       #2563EB;
+      --color-primary-light: rgba(37,99,235,0.10);
+      --color-border:        #E5E7EB;
+      --color-border-subtle: #F3F4F6;
+      --color-txt-primary:   #111827;
+      --color-txt-secondary: #374151;
+      --color-txt-muted:     #4B5563;
+      --color-good:          #16A34A;
+      --color-warn:          #D97706;
+      --color-bad:           #EF4444;
+      --chart-1:  #2563EB;
+      --chart-2:  #6878F5;
+      --chart-3:  #9B6BF8;
+      --chart-4:  #06B6D4;
+      --chart-5:  #93ADFD;
+      /* Content width: tuned for laptop (≈1280–1440), scales up on large desktops */
+      --dashboard-max-w: 1520px;
+      --dashboard-inline: clamp(16px, 2.8vw, 40px);
+    }
+    @media (min-width: 1650px) {
+      :root { --dashboard-max-w: 1680px; }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-txt-primary);
+      min-height: 100vh;
+    }
+
+    /* ─── Loading Overlay ──────────────────────────────────────────── */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--color-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      gap: 16px;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--color-border);
+      border-top-color: var(--color-primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-size: 15px; color: var(--color-txt-muted); font-weight: 400; }
+
+    /* ─── Zone 0 · Sticky Header ───────────────────────────────────── */
+    .dashboard-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0;
+      height: 58px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+    }
+    .dashboard-header-inner {
+      max-width: min(var(--dashboard-max-w), calc(100vw - 24px));
+      margin: 0 auto;
+      padding: 0 var(--dashboard-inline);
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header-brand { display: flex; align-items: center; gap: 14px; }
+    .header-logo {
+      font-size: 19px; font-weight: 700;
+      color: var(--color-primary); letter-spacing: -0.4px;
+    }
+    .header-subtitle {
+      font-size: 15px; color: var(--color-txt-muted); font-weight: 400;
+      border-left: 1px solid var(--color-border); padding-left: 14px;
+      line-height: 1.3; text-wrap: balance;
+    }
+
+    /* ─── Filter Bar ───────────────────────────────────────────────── */
+    .filter-bar {
+      position: sticky;
+      top: 58px;
+      z-index: 98;
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .filter-bar-inner {
+      max-width: min(var(--dashboard-max-w), calc(100vw - 24px));
+      margin: 0 auto;
+      padding: 8px var(--dashboard-inline) 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .filter-item { display: flex; flex-direction: column; gap: 3px; }
+    .filter-label {
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--color-txt-muted); white-space: nowrap;
+    }
+    .filter-select {
+      -webkit-appearance: none; appearance: none;
+      background: var(--color-bg)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234B5563'/%3E%3C/svg%3E")
+        no-repeat right 9px center;
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      padding: 5px 28px 5px 10px;
+      font-size: 14px;
+      font-family: 'Roboto', sans-serif;
+      color: var(--color-txt-primary);
+      cursor: pointer;
+      min-width: 118px;
+      transition: border-color 0.14s;
+    }
+    .filter-select:focus { outline: none; border-color: var(--color-primary); }
+    .filter-divider {
+      width: 1px; height: 34px;
+      background: var(--color-border);
+      align-self: flex-end; margin-bottom: 2px;
+    }
+    .period-toggle {
+      display: flex;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      padding: 2px; gap: 1px;
+    }
+    .period-btn {
+      background: transparent; border: none;
+      padding: 4px 12px; border-radius: 5px;
+      font-family: 'Roboto', sans-serif;
+      font-size: 13px; font-weight: 500;
+      color: var(--color-txt-muted);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+    }
+    .period-btn:hover  { background: var(--color-primary-light); color: var(--color-primary); }
+    .period-btn.active { background: var(--color-primary); color: #fff; }
+    .reset-btn {
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      padding: 5px 14px;
+      font-size: 14px; font-family: 'Roboto', sans-serif; font-weight: 500;
+      color: var(--color-txt-muted);
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s;
+      align-self: flex-end;
+    }
+    .reset-btn:hover {
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    /* ─── Layout ───────────────────────────────────────────────────── */
+    .dashboard-content {
+      padding: 28px var(--dashboard-inline) 56px;
+      max-width: min(var(--dashboard-max-w), calc(100vw - 24px));
+      margin: 0 auto;
+    }
+    .zone { margin-bottom: 36px; }
+    .zone-label {
+      font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--color-txt-muted); margin-bottom: 14px;
+    }
+
+    /* ─── Card Base ────────────────────────────────────────────────── */
+    .card {
+      background: var(--color-surface);
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      padding: 22px 26px;
+      border: 1px solid var(--color-border);
+    }
+    .card-label {
+      font-size: 13px; font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--color-txt-muted); margin-bottom: 10px;
+    }
+    .kpi-hero {
+      font-size: clamp(36px, 2.4vw + 22px, 44px);
+      font-weight: 700;
+      color: var(--color-txt-primary); line-height: 1;
+    }
+    .kpi-sub {
+      font-size: 14px; color: var(--color-txt-muted);
+      font-weight: 400; margin-top: 5px;
+    }
+    /* MAU card: fill grid row height so the bar chart uses space under the KPIs */
+    .mau-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mau-chart-wrap {
+      flex: 1 1 auto;
+      min-height: 168px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    .monthly-item { display: flex; flex-direction: column; gap: 3px; }
+    .monthly-lbl {
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--color-txt-muted);
+    }
+    .monthly-val { font-size: 15px; font-weight: 500; color: var(--color-txt-secondary); }
+
+    /* ─── Delta Badge ──────────────────────────────────────────────── */
+    .delta {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 500;
+      padding: 3px 8px; border-radius: 5px; margin-top: 7px;
+    }
+    .delta-up   { color: var(--color-good); background: rgba(22,163,74,0.09); }
+    .delta-down { color: var(--color-bad);  background: rgba(239,68,68,0.09); }
+    .delta-warn { color: var(--color-warn); background: rgba(217,119,6,0.10); }
+    .delta-flat { color: var(--color-txt-muted); background: var(--color-border-subtle); }
+
+    /* ─── Zone 2 · Health Pulse Grid ───────────────────────────────── */
+    .zone2-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+
+    /* NSM (North Star) — minimal on-card copy; detail in header tooltip */
+    .nsm-card-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 10px; margin-bottom: 8px;
+    }
+    .nsm-card-head .card-label { margin-bottom: 0; line-height: 1.35; }
+    .nsm-svg-wrap { margin-top: 12px; }
+    .nsm-band-legend {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
+      gap: 4px 6px;
+      font-size: 10px; font-weight: 500;
+      margin-top: 6px;
+      text-align: center; line-height: 1.25;
+      letter-spacing: 0.02em;
+    }
+    .nsm-legend-poor  { color: var(--color-bad); }
+    .nsm-legend-warn  { color: var(--color-warn); }
+    .nsm-legend-good  { color: var(--color-good); }
+    .nsm-spark-block {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+    .nsm-sparkline-wrap {
+      height: 56px; margin-top: 0;
+    }
+    .nsm-card-head .exec-tip-popup {
+      width: 252px;
+      max-width: min(300px, 92vw);
+    }
+
+    /* ─── Cohort Retention Heatmap ─────────────────────────────────── */
+    .cohort-table {
+      width: 100%; border-collapse: collapse;
+      margin-top: 2px; table-layout: fixed;
+    }
+    .cohort-table col.cohort-col-label { width: 32%; }
+    .cohort-table col.cohort-col-data  { width: 22.67%; }
+    .cohort-table th {
+      font-size: 12px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--color-txt-muted); padding: 0 4px 7px; text-align: center;
+    }
+    .cohort-table th:first-child { text-align: left; padding-left: 0; }
+    .cohort-th-main { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+    .cohort-table td { padding: 3px 4px; vertical-align: middle; }
+    .cohort-table td:first-child { padding-left: 0; padding-right: 10px; min-width: 90px; }
+    .cohort-row-label {
+      font-size: 14px; font-weight: 600;
+      color: var(--color-txt-secondary); line-height: 1.25;
+    }
+    .cohort-row-label--avg {
+      font-size: 12px; font-weight: 600;
+      color: var(--color-txt-muted);
+      letter-spacing: 0.02em;
+    }
+    .cohort-row-sub {
+      font-size: 12px; color: var(--color-txt-muted);
+      font-weight: 400; margin-top: 1px;
+    }
+    .cohort-cell {
+      display: flex; align-items: center; justify-content: center;
+      height: 30px; border-radius: 5px;
+      font-size: 13px; letter-spacing: 0.2px;
+      transition: opacity 0.14s; cursor: default;
+    }
+    .cohort-cell:hover { opacity: 0.82; }
+    .cohort-cell-pending {
+      background: var(--color-border-subtle) !important;
+      color: var(--color-txt-muted) !important;
+      font-size: 14px; font-weight: 300 !important;
+    }
+    .cohort-avg-row td  { padding-bottom: 4px; }
+    .cohort-sep-row td  { padding: 0; }
+    .cohort-sep         { height: 1px; background: var(--color-border-subtle); margin-bottom: 1px; }
+    .cohort-data-row td { padding-top: 3px; padding-bottom: 3px; }
+
+    /* ─── Zone 3 · Financial Performance Grid ──────────────────────── */
+    .zone3-row-a {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px; margin-bottom: 22px;
+    }
+    .zone3-row-b { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .sparkline-wrap { height: 56px; margin-top: 12px; }
+    .sparkline-axis { position: relative; height: 17px; margin-top: 5px; }
+    .sparkline-axis-label {
+      position: absolute; font-size: 11px;
+      color: var(--color-txt-muted); font-weight: 400;
+      white-space: nowrap; transform: translateX(-50%);
+      top: 0; line-height: 1;
+    }
+
+    /* ─── Zone 4 · Unit Economics Grid ─────────────────────────────── */
+    .zone4-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+
+    /* ─── Zone 5 · Growth & Acquisition Grid (2×2) ─────────────────── */
+    .zone5-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    /* Row with activation chart — stretch chart to match row height */
+    .zone5-grid .zone5-activation-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+    .zone5-grid .zone5-activation-card .activation-channel-chart-wrap {
+      flex: 1 1 auto;
+      min-height: 160px;
+      height: auto !important;
+    }
+    .zone5-grid .zone5-activation-card .activation-channel-chart-wrap.is-empty {
+      flex: 0 0 auto;
+      min-height: 72px;
+    }
+
+    /* Registrations + channel split cards: pin chart blocks to card bottom so bar baselines line up across columns */
+    .zone5-grid .zone5-bottom-chart-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      height: 100%;
+    }
+    .zone5-grid .zone5-bottom-chart-card .reg-chart-wrap,
+    .zone5-grid .zone5-bottom-chart-card .channel-split-chart-wrap {
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    /* New User Registrations — compact delta + period context on one row */
+    .reg-delta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      margin-top: 2px;
+    }
+    .reg-delta-row .delta { margin-top: 0; }
+    .reg-mom-note {
+      font-size: 12px;
+      color: var(--color-txt-muted);
+      font-weight: 400;
+      line-height: 1.35;
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+    .reg-chart-wrap {
+      height: 276px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+
+    /* Acquisition Channel Split — stacked bars by period */
+    .channel-split-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+      margin-bottom: 6px;
+    }
+    .channel-split-total {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: var(--color-txt-primary);
+      line-height: 1.15;
+    }
+    /* Legend above chart (not in canvas) so plot area matches New User Registrations */
+    .channel-split-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 16px;
+      margin-bottom: 6px;
+    }
+    .channel-split-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-txt-muted);
+      font-family: 'Roboto', sans-serif;
+    }
+    .channel-split-legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .channel-split-chart-wrap {
+      position: relative;
+      height: 276px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+    .channel-split-chart-wrap.is-empty {
+      height: auto;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .channel-split-empty {
+      font-size: 14px;
+      color: var(--color-txt-muted);
+      font-weight: 400;
+      text-align: center;
+      padding: 20px 16px;
+      margin: 0;
+    }
+
+    /* Zone 5 — activation rate by channel (horizontal bars) */
+    .activation-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .activation-card-head .card-label {
+      margin-bottom: 0;
+      flex: 1;
+      min-width: 0;
+      line-height: 1.35;
+    }
+    .activation-channel-cohort {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-txt-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+      letter-spacing: 0.01em;
+    }
+    .activation-channel-chart-wrap {
+      position: relative;
+      min-height: 160px;
+      margin-top: 0;
+      padding-top: 8px;
+      border-top: 1px solid var(--color-border-subtle);
+    }
+    .activation-channel-chart-wrap.is-empty {
+      height: auto;
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .activation-channel-empty {
+      font-size: 14px;
+      color: var(--color-txt-muted);
+      font-weight: 400;
+      text-align: center;
+      padding: 20px 16px;
+      margin: 0;
+    }
+
+    /* ─── Zone 6 · User Behaviour & Card Ecosystem ─────────────────── */
+    .zone6-heatmap { margin-bottom: 22px; }
+    .zone6-lower {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    .zone6-lower > .card { height: 100%; }
+    .heatmap-legend { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+    .heatmap-legend-label { font-size: 12px; color: var(--color-txt-muted); font-weight: 400; }
+    .heatmap-legend-scale { display: flex; gap: 3px; }
+    .heatmap-legend-cell  { width: 16px; height: 10px; border-radius: 2px; }
+
+    /* Bilateral: fills grid row height; growth strip uses bottom band (no dead whitespace) */
+    .bilateral-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+    .bilateral-card-inner {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .bilateral-card-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      flex: 1 1 auto;
+      gap: 0;
+      min-height: 212px;
+    }
+    .bilateral-card-left {
+      flex: 1 1 46%;
+      min-width: 198px;
+      padding: 0 18px 0 0;
+      border-right: 1px solid var(--color-border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+    .bilateral-card-left .kpi-hero {
+      font-size: clamp(32px, 2vw + 20px, 40px);
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+    .bilateral-card-left #bilateral-delta {
+      margin-top: 10px;
+    }
+    .bilateral-card-left #bilateral-delta .delta {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .bilateral-card-viz {
+      flex: 1 1 46%;
+      min-width: 172px;
+      display: flex;
+      flex-direction: column;
+      padding: 0 0 0 18px;
+      min-height: 0;
+    }
+    .bilateral-viz-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .bilateral-viz-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-txt-muted);
+    }
+    .bilateral-viz-legend {
+      font-size: 11px;
+      color: var(--color-txt-muted);
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bilateral-viz-legend-line {
+      width: 18px;
+      border-top: 2px dashed rgba(22,163,74,0.55);
+    }
+    .bilateral-spark-wrap {
+      flex: 1 1 auto;
+      min-height: 148px;
+      margin-top: 0;
+    }
+    .bilateral-card .sparkline-axis {
+      margin-top: 6px;
+    }
+    .bilateral-card-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-border-subtle);
+      flex-shrink: 0;
+    }
+    .bilateral-footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 12px 20px;
+    }
+    .bilateral-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .bilateral-stat-h {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #6B7280;
+    }
+    .bilateral-stat .delta {
+      margin-top: 0;
+      align-self: flex-start;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.01em;
+    }
+    .bilateral-stat .delta-up {
+      background: rgba(22,163,74,0.08);
+      color: #15803D;
+    }
+    .bilateral-stat .delta-down {
+      background: rgba(239,68,68,0.07);
+      color: #B91C1C;
+    }
+    .bilateral-stat .delta-flat {
+      background: var(--color-border-subtle);
+      color: var(--color-txt-muted);
+    }
+    .bilateral-stat-sep {
+      width: 1px;
+      align-self: stretch;
+      min-height: 36px;
+      background: var(--color-border-subtle);
+    }
+    .bilateral-footer-empty {
+      font-size: 13px;
+      color: var(--color-txt-muted);
+      font-weight: 400;
+      line-height: 1.45;
+      max-width: 52ch;
+    }
+    @media (max-width: 640px) {
+      .bilateral-card-main { min-height: 0; }
+      .bilateral-card-left {
+        padding: 0 0 14px 0;
+        border-right: none;
+        border-bottom: 1px solid var(--color-border-subtle);
+      }
+      .bilateral-card-viz { padding: 14px 0 0 0; }
+      .bilateral-stat-sep { display: none; }
+    }
+
+    /* ─── Zone 7 · Payment Flow & Quality ──────────────────────────── */
+    .zone7-row1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; margin-bottom: 22px; }
+    .zone7-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .zone7-card-head .card-label { margin-bottom: 0; line-height: 1.35; flex: 1; min-width: 0; }
+    .zone7-metric-tip .exec-tip-popup {
+      width: 268px;
+      max-width: min(320px, 92vw);
+    }
+    .pin-status-badge {
+      font-size: 12px; font-weight: 600;
+      padding: 2px 9px; border-radius: 20px; letter-spacing: 0.3px;
+      margin-left: 10px; vertical-align: middle;
+      position: relative; top: -3px;
+    }
+    /* Zone 7 gauge: equal thirds under bullet bars (bars use 3 equal-width bands via piecewise scale) */
+    .zone7-gauge-legend {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(8px, 2vw, 16px);
+      row-gap: 0;
+      margin-top: 14px;
+      padding: 12px 2px 2px;
+      border-top: 1px solid var(--color-border-subtle);
+      font-family: 'Roboto', sans-serif;
+    }
+    .zone7-legend-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .zone7-legend-heading {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 20px;
+    }
+    .zone7-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+    }
+    .zone7-legend-dot--good {
+      background: var(--color-good);
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.22);
+    }
+    .zone7-legend-dot--warn {
+      background: var(--color-warn);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+    }
+    .zone7-legend-dot--bad {
+      background: var(--color-bad);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+    }
+    .zone7-legend-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-txt-secondary);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .zone7-legend-threshold {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-txt-muted);
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+    @media (max-width: 600px) {
+      .zone7-legend-name { font-size: 12px; }
+      .zone7-legend-threshold { font-size: 12px; }
+    }
+    /* ─── Zone 8 · Trust, Safety & Compliance ──────────────────────── */
+    .zone8-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px; }
+    .zone8-grid .ops-tile { padding: 28px 14px; }
+    @media (min-width: 901px) and (max-width: 1240px) {
+      /* Five cards don't fit on one row here: three on top, two below, no empty space */
+      .zone8-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .zone8-grid > .ops-tile { grid-column: span 2; }
+      .zone8-grid > .ops-tile:nth-child(n+4) { grid-column: span 3; }
+    }
+    .ops-tile { text-align: center; padding: 28px 24px; }
+    .ops-tile .kpi-hero { font-size: 44px; margin-bottom: 4px; }
+    .ops-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13px; font-weight: 600;
+      padding: 3px 10px; border-radius: 20px; margin-top: 6px;
+    }
+    .ops-badge-good { color: var(--color-good); background: rgba(22,163,74,0.10); }
+    .ops-badge-warn { color: var(--color-warn); background: rgba(217,119,6,0.10); }
+    .ops-badge-bad  { color: var(--color-bad);  background: rgba(239,68,68,0.10); }
+
+    /* ─── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .zone2-grid, .zone3-row-a     { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .zone3-row-b, .zone4-grid, .zone5-grid,
+      .zone6-lower, .zone7-row1,
+      .zone8-grid                    { grid-template-columns: minmax(0, 1fr); }
+      .dashboard-content             { padding: 20px var(--dashboard-inline) 48px; }
+      .filter-bar-inner              { gap: 12px; }
+    }
+    /* Two columns on tablets: the third card fills its own row instead of leaving a gap */
+    @media (min-width: 601px) and (max-width: 900px) {
+      .zone2-grid > .card:nth-child(3), .zone3-row-a > .card:nth-child(3) { grid-column: 1 / -1; }
+    }
+    @media (max-width: 600px) {
+      .zone2-grid, .zone3-row-a, .zone3-row-b,
+      .zone4-grid, .zone5-grid, .zone6-lower,
+      .zone7-row1, .zone8-grid          { grid-template-columns: minmax(0, 1fr); }
+      .kpi-hero { font-size: clamp(34px, 9.2vw, 40px); }
+      .card { padding: 18px 20px; }
+      .card-label { font-size: 14px; }
+      .cohort-cell { height: 32px; font-size: 14px; }
+      .header-brand { gap: 10px; }
+      .header-subtitle { font-size: 11.5px; line-height: 1.25; padding-left: 10px; }
+      .filter-bar-inner { gap: 10px; }
+    }
+    @media (max-width: 380px) {
+      .header-subtitle { line-height: 1.12; }
+    }
+
+    /* ─── Executive Summary Strip ──────────────────────────────────────── */
+    .exec-strip {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      border-top: 3px solid var(--color-primary);
+      padding: 0;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+    }
+    .exec-strip-grid {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0;
+      padding: 13px var(--dashboard-inline) 17px;
+      max-width: min(var(--dashboard-max-w), calc(100vw - 24px));
+      margin: 0 auto;
+    }
+    .exec-tile {
+      padding: 2px 18px 2px 0;
+      border-right: 1px solid var(--color-border);
+      min-width: 0; overflow: visible;
+    }
+    .exec-tile:first-child { padding-left: 0; }
+    .exec-tile:last-child  { border-right: none; padding-right: 0; }
+    .exec-tile + .exec-tile { padding-left: 18px; }
+    .exec-tile-label-row {
+      display: flex; align-items: flex-start; gap: 5px;
+      margin-bottom: 4px; min-width: 0;
+    }
+    .exec-tile-label {
+      font-size: 12.5px; font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-txt-muted); margin-bottom: 0;
+      flex: 1; min-width: 0;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .exec-tip {
+      position: relative; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; margin-top: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(248, 250, 252, 0.85);
+      color: #94A3B8;
+      cursor: help;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .exec-tip:hover {
+      border-color: rgba(148, 163, 184, 0.55);
+      background: rgba(241, 245, 249, 0.95);
+      color: #64748B;
+    }
+    .exec-tip-icon {
+      font-family: 'Roboto', sans-serif;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 10px;
+      line-height: 1;
+      margin-top: 0;
+      opacity: 0.92;
+    }
+    .exec-tip:focus {
+      outline: 1px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+    .exec-tip:focus:not(:focus-visible) {
+      outline: none;
+    }
+    .exec-tip-popup {
+      /* Closed notes take no space; --tip-shift (set in initInfoTips) keeps open ones on screen */
+      display: none;
+      position: absolute; left: 50%; top: calc(100% + 8px);
+      transform: translateX(calc(-50% + var(--tip-shift, 0px)));
+      width: 228px; max-width: min(260px, 88vw);
+      padding: 10px 12px;
+      font-size: 11.5px; font-weight: 400; line-height: 1.45;
+      letter-spacing: normal;
+      color: var(--color-txt-primary);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.14);
+      z-index: 200;
+    }
+    @keyframes exec-tip-in { from { opacity: 0; } }
+    .exec-tip-line { display: block; }
+    .exec-tip-line + .exec-tip-line { margin-top: 6px; }
+    .exec-tip-muted {
+      color: var(--color-txt-muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+    .exec-tip:hover .exec-tip-popup,
+    .exec-tip:focus-within .exec-tip-popup {
+      display: block; animation: exec-tip-in 0.12s ease;
+    }
+    .exec-tile-hero {
+      font-size: 29px; font-weight: 700;
+      color: var(--color-txt-primary); line-height: 1.1;
+      margin-bottom: 6px; letter-spacing: -0.5px;
+    }
+    /* Change badges show what they compare on hover, tap or keyboard focus */
+    [data-delta-tip] { cursor: help; }
+    [data-delta-tip]:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
+    #delta-tip {
+      position: fixed; z-index: 300;
+      max-width: min(280px, calc(100vw - 16px));
+      padding: 8px 12px;
+      font-size: 12px; line-height: 1.45;
+      color: var(--color-txt-primary);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.14);
+      pointer-events: none;
+    }
+    .exec-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 12px; font-weight: 600;
+      padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+    }
+    .exec-badge-up   { color: var(--color-good); background: rgba(22,163,74,0.10); }
+    .exec-badge-down { color: var(--color-bad);  background: rgba(239,68,68,0.10); }
+    .exec-badge-warn { color: var(--color-warn); background: rgba(217,119,6,0.10); }
+    .exec-badge-flat { color: var(--color-txt-muted); background: var(--color-border-subtle); }
+    .exec-badge-blue { color: var(--color-primary); background: var(--color-primary-light); }
+    .exec-mau-compound.exec-badge {
+      white-space: normal;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+    @media (max-width: 1200px) {
+      .exec-strip-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 14px; }
+      .exec-tile:nth-child(4n) { border-right: none; padding-right: 0; }
+      .exec-tile:nth-child(4n+1) { padding-left: 0; }
+    }
+    @media (max-width: 700px) {
+      .exec-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+      .exec-tile:nth-child(4n) { border-right: 1px solid var(--color-border); }
+      .exec-tile:nth-child(2n) { border-right: none; padding-right: 0; }
+      .exec-tile:nth-child(odd) { padding-left: 0; }
+      .exec-tile:nth-child(even) { padding-left: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <span class="loading-text">Loading dashboard data…</span>
+</div>
+
+<!-- ═══ Zone 0 · Sticky Header ══════════════════════════════════════════ -->
+<header class="dashboard-header">
+  <div class="dashboard-header-inner">
+    <div class="header-brand">
+      <span class="header-logo">BulPay</span>
+      <span class="header-subtitle" id="header-subtitle">
+        Success Metrics &nbsp;·&nbsp; Simulated data from an imagined successful launch, including shop and bill payments &nbsp;·&nbsp; Loading…
+      </span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══ Filter Bar ══════════════════════════════════════════════════════ -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+
+  <!-- From month -->
+  <div class="filter-item">
+    <label class="filter-label">From month</label>
+    <select class="filter-select" id="filter-from-month" onchange="onFilterChange()"></select>
+  </div>
+
+  <!-- To month -->
+  <div class="filter-item">
+    <label class="filter-label">To month</label>
+    <select class="filter-select" id="filter-to-month" onchange="onFilterChange()"></select>
+  </div>
+
+  <div class="filter-divider"></div>
+
+  <!-- Period breakdown -->
+  <div class="filter-item">
+    <label class="filter-label">Period breakdown</label>
+    <div class="period-toggle">
+      <button class="period-btn" data-bd="week"    onclick="setPeriodBreakdown('week')">Week</button>
+      <button class="period-btn active" data-bd="month"   onclick="setPeriodBreakdown('month')">Month</button>
+      <button class="period-btn" data-bd="quarter" onclick="setPeriodBreakdown('quarter')">Quarter</button>
+    </div>
+  </div>
+
+  <div class="filter-divider"></div>
+
+  <!-- Device OS -->
+  <div class="filter-item">
+    <label class="filter-label">Device OS</label>
+    <select class="filter-select" id="filter-device-os" onchange="onFilterChange()">
+      <option value="all">All</option>
+      <option value="Android">Android</option>
+      <option value="iOS">iOS</option>
+    </select>
+  </div>
+
+  <!-- Age cohort -->
+  <div class="filter-item">
+    <label class="filter-label">Age cohort</label>
+    <select class="filter-select" id="filter-age-cohort" onchange="onFilterChange()">
+      <option value="all">All ages</option>
+      <option value="18-30">18 – 30</option>
+      <option value="30-45">30 – 45</option>
+      <option value="45-65">45 – 65</option>
+      <option value="65+">65+</option>
+    </select>
+  </div>
+
+  <!-- Payment type -->
+  <div class="filter-item">
+    <label class="filter-label">Payment type</label>
+    <select class="filter-select" id="filter-payment-type" onchange="onFilterChange()">
+      <option value="all">All types</option>
+      <option value="p2p">P2P Transfer</option>
+      <option value="bill_payment">Bill Payment</option>
+      <option value="merchant_grocery">Grocery</option>
+      <option value="merchant_retail">Retail Merchant</option>
+      <option value="merchant_restaurant">Restaurant</option>
+    </select>
+  </div>
+
+  <div class="filter-divider"></div>
+
+  <button class="reset-btn" onclick="resetFilters()">Reset filters</button>
+  </div>
+</div>
+
+<!-- ═══ Executive Summary Strip (6 tiles) ══════════════════════════════ -->
+<div class="exec-strip">
+  <div class="exec-strip-grid">
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">Monthly active rate</div>
+        <span class="exec-tip" tabindex="0" aria-label="About the monthly active rate and signup growth">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line exec-tip-muted" id="ex-mau-tip-range"></span>
+            <span class="exec-tip-line">Monthly active rate: users active at least once in the month ÷ users registered by the end of that month.</span>
+            <span class="exec-tip-line exec-tip-muted">Below: change in the active rate and in signups, latest month vs the month before.</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-mau-hero">—</div>
+      <div id="ex-mau-badge"></div>
+    </div>
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">Monthly Churn Rate</div>
+        <span class="exec-tip" tabindex="0" aria-label="About Monthly Churn Rate">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line">Share of users who were active last month but not this month.</span>
+            <span class="exec-tip-line exec-tip-muted">Higher churn means more of last month’s active base dropped off—watch alongside growth.</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-churn-hero">—</div>
+      <div id="ex-churn-badge"></div>
+    </div>
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">Avg. transactions per user/month</div>
+        <span class="exec-tip" tabindex="0" aria-label="About Transactions per user per month">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line">North Star: total completed sends ÷ sum of monthly MAU (MAU-weighted) over the selected range.</span>
+            <span class="exec-tip-line exec-tip-muted">When MAU shifts month to month, this differs from a simple average of the monthly rates—both are valid; the headline matches finance-style “activity per user-month.”</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-nsm-hero">—</div>
+      <div id="ex-nsm-badge"></div>
+    </div>
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">D30 Retention</div>
+        <span class="exec-tip" tabindex="0" aria-label="About D30 Retention">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line">Share of users who come back at least once between day 30 and day 60 after registering.</span>
+            <span class="exec-tip-line exec-tip-muted">Counts only users who registered at least 60 days before the end of the data.</span>
+            <span class="exec-tip-line exec-tip-muted">The launch target was 40%.</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-d30-hero">—</div>
+      <div id="ex-d30-badge"></div>
+    </div>
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">Revenue</div>
+        <span class="exec-tip" tabindex="0" aria-label="About Revenue">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line">Total recognized revenue summed across every month in the selected From–To period.</span>
+            <span class="exec-tip-line exec-tip-muted">Respects device, age, and payment-type filters so you see revenue for the same cohort as the charts.</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-revenue-hero">—</div>
+      <div id="ex-revenue-badge"></div>
+    </div>
+
+    <div class="exec-tile">
+      <div class="exec-tile-label-row">
+        <div class="exec-tile-label">LTV : CAC</div>
+        <span class="exec-tip" tabindex="0" aria-label="About LTV to CAC">
+          <span class="exec-tip-icon" aria-hidden="true">i</span>
+          <span class="exec-tip-popup" role="tooltip">
+            <span class="exec-tip-line">Lifetime value after costs (gross margin) ÷ acquisition cost: how much you earn for each euro spent on acquiring users.</span>
+            <span class="exec-tip-line exec-tip-muted">Healthy SaaS-style benchmark is often ≥ 3 : 1; below 1 means you pay more to acquire than you expect to earn back.</span>
+            <span class="exec-tip-line exec-tip-muted">Counts payment costs only, not fixed costs such as salaries and support.</span>
+          </span>
+        </span>
+      </div>
+      <div class="exec-tile-hero" id="ex-ltvcac-hero">—</div>
+      <div id="ex-ltvcac-badge"></div>
+    </div>
+
+  </div>
+</div>
+
+<main class="dashboard-content">
+
+  <!-- ═══ Zone 2 · Health Pulse ════════════════════════════════════════ -->
+  <section class="zone" id="zone-2">
+    <div class="zone-label">Health Pulse</div>
+    <div class="zone2-grid">
+
+      <!-- North Star Metric Card -->
+      <div class="card">
+        <div class="nsm-card-head">
+          <div class="card-label">Average transactions per active user per month</div>
+          <span class="exec-tip" tabindex="0" aria-label="How North Star is calculated">
+            <span class="exec-tip-icon" aria-hidden="true">i</span>
+            <span class="exec-tip-popup" role="tooltip">
+              <span class="exec-tip-line"><strong>Headline</strong> = total completed sends ÷ sum of calendar-month MAU (MAU-weighted over your date range).</span>
+              <span class="exec-tip-line exec-tip-muted">If MAU shifts by month, this is not the same as averaging the monthly rates—both are valid; this matches “activity per user-month.”</span>
+              <span class="exec-tip-line"><strong>Active</strong> = ≥1 session in the month. <strong>Send</strong> = completed payment (funnel step 6). Payment-type filter applies.</span>
+              <span class="exec-tip-line exec-tip-muted">Shaded bands: 0–2 · 2–3 · 3–5. Dashed line = target (3).</span>
+            </span>
+          </span>
+        </div>
+        <span class="kpi-hero" id="nsm-hero">—</span>
+        <div id="nsm-mom-delta"></div>
+        <div class="nsm-svg-wrap">
+          <svg id="nsm-svg" width="100%" height="58" style="display:block;overflow:visible;"></svg>
+          <div class="nsm-band-legend" aria-hidden="true">
+            <span class="nsm-legend-poor">0–2</span>
+            <span class="nsm-legend-warn">2–3</span>
+            <span class="nsm-legend-good">3–5</span>
+          </div>
+        </div>
+        <div class="nsm-spark-block">
+          <div class="sparkline-wrap nsm-sparkline-wrap"><canvas id="nsm-spark"></canvas></div>
+          <div class="sparkline-axis" id="nsm-spark-axis"></div>
+        </div>
+      </div>
+
+      <!-- MAU Card -->
+      <div class="card mau-card">
+        <div class="nsm-card-head">
+          <div class="card-label">Monthly Active Rate</div>
+        </div>
+        <span class="kpi-hero" id="mau-hero">—</span>
+        <div class="kpi-sub" id="mau-sub">Most recent selected month : —</div>
+        <div id="mau-delta"></div>
+        <div class="mau-chart-wrap">
+          <canvas id="mau-bar"></canvas>
+        </div>
+      </div>
+
+      <!-- Cohort Retention Card -->
+      <div class="card">
+        <div class="card-label">Cohort Retention</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:8px;">6 most recent monthly cohorts, grouped by the month of the first session, so Month 0 is always 100%</div>
+        <div id="cohort-retention-table"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Zone 3 · Financial Performance ══════════════════════════════ -->
+  <section class="zone" id="zone-3">
+    <div class="zone-label">Financial Performance</div>
+
+    <!-- Row A: GTV · ATV · Revenue -->
+    <div class="zone3-row-a">
+
+      <!-- GTV -->
+      <div class="card">
+        <div class="card-label">Gross Transaction Value</div>
+        <div class="kpi-hero" id="gmv-hero">—</div>
+        <div id="gmv-delta"></div>
+        <div class="sparkline-wrap"><canvas id="gmv-spark"></canvas></div>
+        <div class="sparkline-axis" id="gmv-spark-axis"></div>
+      </div>
+
+      <!-- ATV -->
+      <div class="card">
+        <div class="card-label">Average Transaction Value</div>
+        <div class="kpi-hero" id="atv-hero">—</div>
+        <div id="atv-delta"></div>
+        <div class="sparkline-wrap"><canvas id="atv-spark"></canvas></div>
+        <div class="sparkline-axis" id="atv-spark-axis"></div>
+      </div>
+
+      <!-- Revenue -->
+      <div class="card">
+        <div class="card-label">Revenue</div>
+        <div class="kpi-hero" id="rev-hero">—</div>
+        <div id="rev-delta"></div>
+        <div class="sparkline-wrap"><canvas id="rev-spark"></canvas></div>
+        <div class="sparkline-axis" id="rev-spark-axis"></div>
+      </div>
+
+    </div>
+
+    <!-- Row B: ARPU · Money Under Management -->
+    <div class="zone3-row-b">
+
+      <!-- ARPU -->
+      <div class="card">
+        <div class="card-label">Average Revenue Per Registered User</div>
+        <div class="kpi-hero" id="arpu-hero">—</div>
+        <div class="kpi-sub" id="arpu-sub">Revenue ÷ registered users · monthly basis</div>
+        <div id="arpu-delta"></div>
+        <div class="sparkline-wrap"><canvas id="arpu-spark"></canvas></div>
+        <div class="sparkline-axis" id="arpu-spark-axis"></div>
+      </div>
+
+      <!-- Money Under Management -->
+      <div class="card">
+        <div class="card-label">Money Under Management</div>
+        <div class="kpi-hero" id="bal-total-hero">—</div>
+        <div class="kpi-sub" id="bal-total-sub">Month-end snapshot · filtered users</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:2px;">Point-in-time metric. Trend line reflects selected period.</div>
+        <div id="bal-total-delta"></div>
+        <div class="sparkline-wrap"><canvas id="bal-total-spark"></canvas></div>
+        <div class="sparkline-axis" id="bal-total-spark-axis"></div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- ═══ Zone 4 · Unit Economics ═════════════════════════════════════ -->
+  <section class="zone" id="zone-4">
+    <div class="zone-label">Unit Economics</div>
+    <div class="zone4-grid">
+
+      <!-- LTV -->
+      <div class="card ops-tile">
+        <div class="card-label">Lifetime Value</div>
+        <div class="kpi-hero" id="ltv-hero">—</div>
+        <div class="kpi-sub" id="ltv-sub">After costs · average lifespan</div>
+        <div id="ltv-delta"></div>
+      </div>
+
+      <!-- CAC -->
+      <div class="card ops-tile">
+        <div class="card-label">Customer Acquisition Cost</div>
+        <div class="kpi-hero" id="cac-hero">—</div>
+        <div class="kpi-sub" id="cac-sub">LTV:CAC ratio: —</div>
+        <div id="cac-ratio"></div>
+      </div>
+
+      <!-- Revenue per Active User -->
+      <div class="card ops-tile">
+        <div class="card-label">Revenue / Active User</div>
+        <div class="kpi-hero" id="rpau-hero">—</div>
+        <div class="kpi-sub" id="rpau-sub">Monthly average over period</div>
+        <div id="rpau-delta"></div>
+      </div>
+
+      <!-- Gross Margin % -->
+      <div class="card ops-tile">
+        <div class="card-label">Gross Margin</div>
+        <div class="kpi-hero" id="gm-hero">—</div>
+        <div class="kpi-sub" id="gm-sub">Fee minus processing cost</div>
+        <div id="gm-badge"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Zone 5 · Growth & Acquisition ═══════════════════════════════ -->
+  <section class="zone" id="zone-5">
+    <div class="zone-label">Growth &amp; Acquisition</div>
+    <div class="zone5-grid">
+
+      <!-- Row 1: new user registrations (left) · acquisition channel split (right) -->
+      <!-- New User Registrations -->
+      <div class="card zone5-bottom-chart-card">
+        <div class="card-label">New User Registrations</div>
+        <div class="kpi-hero" id="reg-hero">—</div>
+        <div class="kpi-sub" id="reg-sub">Selected period total</div>
+        <div class="reg-delta-row">
+          <div id="reg-delta"></div>
+          <div id="reg-mom-note" class="reg-mom-note"></div>
+        </div>
+        <div class="reg-chart-wrap">
+          <canvas id="reg-trend-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Acquisition Channel Split -->
+      <div class="card zone5-bottom-chart-card">
+        <div class="card-label">Acquisition Channel Split</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:4px;">Registrations based on device, age and date range · stacked by period</div>
+        <div class="channel-split-head">
+          <div>
+            <span class="channel-split-total" id="channel-split-total">—</span>
+          </div>
+        </div>
+        <div class="channel-split-legend" id="channel-split-legend"></div>
+        <div class="channel-split-chart-wrap" id="channel-split-chart-wrap">
+          <canvas id="channel-split-canvas"></canvas>
+          <p class="channel-split-empty" id="channel-split-empty" hidden>No users match the current filters.</p>
+        </div>
+      </div>
+
+      <!-- Row 2: funnel (left) · activation rate by channel (right) -->
+      <div class="card">
+        <div class="card-label">Onboarding &amp; Activation Funnel</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;">Activation = first payment within 7 days of KYC approval. Percentages are out of all installs.<span id="reg-funnel-note" hidden> Installs and KYC started are not recorded by device or age, so with these filters they are estimated from the overall rates.</span></div>
+        <svg id="reg-funnel-svg" width="100%" style="display:block;overflow:visible;"></svg>
+      </div>
+
+      <!-- Activation rate by channel (volume split shows counts; this shows quality per source) -->
+      <div class="card zone5-activation-card">
+        <div class="activation-card-head">
+          <div class="card-label">Activation Rate by Channel</div>
+          <span class="activation-channel-cohort" id="activation-channel-cohort" title="New registrations in the selected period (activation window matches the funnel card).">—</span>
+        </div>
+        <div class="activation-channel-chart-wrap" id="activation-channel-chart-wrap">
+          <canvas id="activation-channel-canvas"></canvas>
+          <p class="activation-channel-empty" id="activation-channel-empty" hidden>No new registrations in the selected range.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Zone 6 · User Behaviour & Card Ecosystem ═══════════════════ -->
+  <section class="zone" id="zone-6">
+    <div class="zone-label">User Behaviour &amp; Card Ecosystem</div>
+
+    <!-- Heatmap (full width) -->
+    <div class="zone6-heatmap">
+      <div class="card">
+        <div class="card-label">Session Heatmap Calendar</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;">All session types · filtered date range</div>
+        <canvas id="heatmap-canvas" style="display:block;width:100%;"></canvas>
+        <div class="heatmap-legend">
+          <span class="heatmap-legend-label">Fewer</span>
+          <div class="heatmap-legend-scale" id="heatmap-legend-scale"></div>
+          <span class="heatmap-legend-label">More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2×2 grid: Freq Dist · TTFP · Cards per User · Bilateral Rate -->
+    <div class="zone6-lower">
+
+      <div class="card">
+        <div class="card-label">Payment Frequency Distribution</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;">Completed payments per user &nbsp;·&nbsp; selected range</div>
+        <div style="height:190px;"><canvas id="freq-dist-bar"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Time to First Payment</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:4px;">Days from registration to first completed send &nbsp;·&nbsp; filtered users</div>
+        <div style="font-size:13px;color:var(--color-warn);font-weight:300;margin-bottom:10px;" id="ttfp-note"></div>
+        <div style="height:175px;"><canvas id="ttfp-bar"></canvas></div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Linked Cards per User</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;" id="cards-per-user-sub">Distribution across filtered users</div>
+        <div style="height:170px;"><canvas id="cards-per-user-bar"></canvas></div>
+      </div>
+
+      <div class="card bilateral-card">
+        <div class="bilateral-card-inner">
+          <div class="bilateral-card-main">
+            <div class="bilateral-card-left">
+              <div class="card-label">Bilateral Transaction Rate</div>
+              <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:6px;">P2P senders with a contact who also pays them back</div>
+              <div class="kpi-hero" id="bilateral-hero">—</div>
+              <div class="kpi-sub" id="bilateral-sub">Of P2P senders</div>
+              <div id="bilateral-delta"></div>
+            </div>
+            <div class="bilateral-card-viz">
+              <div class="bilateral-viz-head">
+                <span class="bilateral-viz-label">Trend · running total</span>
+                <span class="bilateral-viz-legend" id="bilateral-benchmark-legend" title="Shown when the 30% line is visible on the chart">
+                  <span class="bilateral-viz-legend-line" aria-hidden="true"></span>
+                  <span>30% benchmark</span>
+                </span>
+              </div>
+              <div class="sparkline-wrap bilateral-spark-wrap"><canvas id="bilateral-spark"></canvas></div>
+              <div class="sparkline-axis" id="bilateral-spark-axis"></div>
+            </div>
+          </div>
+          <div class="bilateral-card-footer" id="bilateral-growth-row"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ Zone 7 · Payment Flow & Quality ════════════════════════════ -->
+  <section class="zone" id="zone-7">
+    <div class="zone-label">Payment Flow &amp; Quality</div>
+
+    <div class="zone7-row1">
+
+      <!-- SVG Funnel -->
+      <div class="card">
+        <div class="card-label">Send Payment Funnel</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;"></div>
+        <svg id="funnel-svg" width="100%" style="display:block;overflow:visible;"></svg>
+      </div>
+
+      <!-- Time to Complete -->
+      <div class="card">
+        <div class="card-label">Time to Complete Payment</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:14px;"></div>
+        <div style="height:320px;"><canvas id="ttc-bar"></canvas></div>
+      </div>
+
+    </div>
+
+    <!-- PIN + post-commit success KPIs -->
+    <div class="zone7-row1">
+      <div class="card">
+        <div class="card-label">Average PIN Attempts / Payment</div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:10px;">Send sessions reaching PIN step (≥ 5) &nbsp;·&nbsp; Target: 1.0</div>
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span class="kpi-hero" id="pin-hero">—</span>
+          <span class="pin-status-badge" id="pin-status-badge">—</span>
+        </div>
+        <div class="nsm-svg-wrap">
+          <svg id="pin-svg" width="100%" height="54" style="display:block;overflow:visible;"></svg>
+          <div class="zone7-gauge-legend">
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--good"></span>
+                <span class="zone7-legend-name">Good</span>
+              </div>
+              <span class="zone7-legend-threshold">1 – 1.5</span>
+            </div>
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--warn"></span>
+                <span class="zone7-legend-name">Caution</span>
+              </div>
+              <span class="zone7-legend-threshold">1.5 – 3</span>
+            </div>
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--bad"></span>
+                <span class="zone7-legend-name">Poor</span>
+              </div>
+              <span class="zone7-legend-threshold">3 – 5</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="zone7-card-head">
+          <div class="card-label">Post-commit Payment Success Rate</div>
+          <span class="exec-tip zone7-metric-tip" tabindex="0" aria-label="About post-commit payment success rate">
+            <span class="exec-tip-icon" aria-hidden="true">i</span>
+            <span class="exec-tip-popup" role="tooltip">
+              <span class="exec-tip-line">Share of <strong>submitted</strong> sends (after PIN) where the payment <strong>completed successfully</strong>. Early drop-offs before confirm are excluded.</span>
+              <span class="exec-tip-line exec-tip-muted">A low rate means something failed <strong>after</strong> the user committed—not only banks or processors (declines, outages), but also connectivity, timeouts, or issues in BulPay (bugs, configuration, retries, reconciliation).</span>
+              <span class="exec-tip-line exec-tip-muted"><strong>Error handling</strong> is how reliably you detect, recover, and explain those failures; use decline codes and internal error classes to see <em>where</em> losses come from.</span>
+              <span class="exec-tip-line exec-tip-muted">Bands: ≥98.5% good · 97–98.5% caution · 95.5–97% poor.</span>
+            </span>
+          </span>
+        </div>
+        <div style="font-size:13px;color:var(--color-txt-muted);font-weight:300;margin-top:-6px;margin-bottom:10px;">Submitted sends (after PIN) &nbsp;·&nbsp; Successful settlement ÷ submitted &nbsp;·&nbsp; Headline % = full selected From–To range</div>
+        <div style="display:flex;align-items:center;margin-bottom:16px;">
+          <span class="kpi-hero" id="post-commit-hero">—</span>
+          <span class="pin-status-badge" id="post-commit-status-badge">—</span>
+        </div>
+        <div class="nsm-svg-wrap">
+          <svg id="post-commit-svg" width="100%" height="54" style="display:block;overflow:visible;"></svg>
+          <div class="zone7-gauge-legend">
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--bad"></span>
+                <span class="zone7-legend-name">Poor</span>
+              </div>
+              <span class="zone7-legend-threshold">95.5% – 97%</span>
+            </div>
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--warn"></span>
+                <span class="zone7-legend-name">Caution</span>
+              </div>
+              <span class="zone7-legend-threshold">97% – 98.5%</span>
+            </div>
+            <div class="zone7-legend-item">
+              <div class="zone7-legend-heading">
+                <span class="zone7-legend-dot zone7-legend-dot--good"></span>
+                <span class="zone7-legend-name">Good</span>
+              </div>
+              <span class="zone7-legend-threshold">98.5% – 100%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ Zone 8 · Trust, Safety & Compliance ════════════════════════ -->
+  <section class="zone" id="zone-8">
+    <div class="zone-label">Trust, Safety &amp; Compliance</div>
+    <div class="zone8-grid">
+
+      <!-- App Crash Rate -->
+      <div class="card ops-tile">
+        <div class="card-label">App Crash Rate</div>
+        <div class="kpi-hero" id="crash-hero">—</div>
+        <div class="kpi-sub">per 1 000 sessions</div>
+        <div id="crash-badge"></div>
+      </div>
+
+      <!-- Payment Processing Uptime -->
+      <div class="card ops-tile">
+        <div class="card-label">Payment Processing Uptime</div>
+        <div class="kpi-hero" id="uptime-hero">—</div>
+        <div class="kpi-sub">Average over selected period</div>
+        <div id="uptime-badge"></div>
+      </div>
+
+      <!-- KYC Pass Rate -->
+      <div class="card ops-tile">
+        <div class="card-label">KYC Pass Rate</div>
+        <div class="kpi-hero" id="kyc-hero">—</div>
+        <div class="kpi-sub" id="kyc-sub">Approved ÷ started</div>
+        <div id="kyc-badge"></div>
+      </div>
+
+      <!-- Regulatory Incident Count -->
+      <div class="card ops-tile">
+        <div class="card-label">Regulatory Incidents</div>
+        <div class="kpi-hero" id="incidents-hero">—</div>
+        <div class="kpi-sub">Cumulative over period</div>
+        <div id="incidents-badge"></div>
+      </div>
+
+      <!-- Net Promoter Score -->
+      <div class="card ops-tile">
+        <div class="card-label">Net Promoter Score (NPS)</div>
+        <div class="kpi-hero" id="nps-hero">—</div>
+        <div class="kpi-sub" id="nps-sub">Target 50</div>
+        <div id="nps-badge"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════════════════ */
+const state = {
+  fromYM:          '2024-04',
+  toYM:            '2026-03',
+  periodBreakdown: 'month',
+  deviceOS:        'all',
+  ageCohort:       'all',
+  paymentType:     'all',
+  users:    [],
+  sessions: [],
+  balances: [],
+  ops:      [],
+};
+
+/* Chart instances */
+let instMauBar = null, instGmv = null, instAtv = null,
+    instBalTotal = null, instRevSpark = null, instArpuSpark = null,
+    instNsmSpark = null,
+    instFreqDist = null, instTtfp = null, instTtc = null,
+    instCardsPerUser = null,     instRegTrend = null,
+    instChannelSplit = null,
+    instActivationByChannel = null,
+    instBilateralSpark = null;
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CONSTANTS
+═══════════════════════════════════════════════════════════════════════ */
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun',
+                     'Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS_ORDER  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const BULPAY_FEE_EUR   = 2.50;
+const PROCESSING_COST  = 0.25;
+
+/** Matches generate_data.py when CSV omits per-user acquisition_cost_eur. */
+const CHANNEL_FALLBACK_CAC_EUR = {
+  referral:   2.85,
+  community:  9.85,
+  media:     15.80,
+  organic:    4.35,
+};
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DATE UTILITIES
+═══════════════════════════════════════════════════════════════════════ */
+const parseDate = str => str ? new Date(str) : null;
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate() + n); return r; }
+const inRange = (d, s, e) => d >= s && d < e;
+
+function ymToDate(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  return new Date(y, m - 1, 1);
+}
+
+function getDateRange() {
+  const [fy, fm] = state.fromYM.split('-').map(Number);
+  const [ty, tm] = state.toYM.split('-').map(Number);
+  return { start: new Date(fy, fm - 1, 1), end: new Date(ty, tm, 1) };
+}
+
+/* ─── Period Buckets ─────────────────────────────────────────────── */
+function buildPeriodBuckets(start, end) {
+  const bd = state.periodBreakdown;
+  const buckets = [];
+
+  if (bd === 'week') {
+    let cur = new Date(start);
+    while (cur < end) {
+      const bEnd = new Date(Math.min(addDays(cur, 7).getTime(), end.getTime()));
+      buckets.push({
+        start: new Date(cur), end: bEnd,
+        label: `${cur.getMonth()+1}/${cur.getDate()}`,
+      });
+      cur = bEnd;
+    }
+  } else if (bd === 'month') {
+    let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cur < end) {
+      const nm   = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+      const bEnd = new Date(Math.min(nm.getTime(), end.getTime()));
+      const yr   = cur.getFullYear() !== 2026
+        ? ` '${String(cur.getFullYear()).slice(2)}` : '';
+      buckets.push({
+        start: new Date(cur), end: bEnd,
+        label: `${MONTH_NAMES[cur.getMonth()]}${yr}`,
+      });
+      cur = nm;
+    }
+  } else { /* quarter */
+    let qs = new Date(start.getFullYear(), Math.floor(start.getMonth() / 3) * 3, 1);
+    while (qs < end) {
+      const qe  = new Date(qs.getFullYear(), qs.getMonth() + 3, 1);
+      const bEnd = new Date(Math.min(qe.getTime(), end.getTime()));
+      const actualStart = new Date(Math.max(qs.getTime(), start.getTime()));
+      const q = Math.floor(qs.getMonth() / 3) + 1;
+      buckets.push({
+        start: actualStart, end: bEnd,
+        label: `Q${q} ${qs.getFullYear()}`,
+      });
+      qs = qe;
+    }
+  }
+  return buckets;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FILTERED DATA ACCESSORS
+═══════════════════════════════════════════════════════════════════════ */
+function getFilteredUsers() {
+  return state.users.filter(u => {
+    if (state.deviceOS  !== 'all' && u.device_os  !== state.deviceOS)  return false;
+    if (state.ageCohort !== 'all' && u.age_cohort !== state.ageCohort) return false;
+    return true;
+  });
+}
+
+/** Users who completed registration (`registered_at`) inside [start, end). */
+function filterUsersByRegistrationRange(filteredUsers, start, end) {
+  return filteredUsers.filter(u => {
+    const raw = u.registered_at;
+    const d = parseDate(typeof raw === 'string' ? raw.trim() : raw);
+    return d && inRange(d, start, end);
+  });
+}
+
+function getFilteredSessions() {
+  const { start, end } = getDateRange();
+  const userIds = new Set(getFilteredUsers().map(u => u.user_id));
+  return state.sessions.filter(s => {
+    if (!userIds.has(s.user_id)) return false;
+    const d = parseDate(s.started_at);
+    return inRange(d, start, end);
+  });
+}
+
+function getFilteredOps() {
+  const { start, end } = getDateRange();
+  return state.ops.filter(o => {
+    const d = ymToDate(o.year_month);
+    return d >= start && d < end;
+  });
+}
+
+/* paymentType filter only applied to completed-send queries */
+function completedSends(sessions) {
+  return sessions.filter(s =>
+    s.core_action_performed === 'send'
+    && parseInt(s.funnel_step_reached) === 6
+    && (state.paymentType === 'all' || s.payment_type === state.paymentType)
+  );
+}
+
+/** Fallback when CSV omits per-txn economics (older data). */
+function sessionFeeEur(s) {
+  const v = parseFloat(s.fee_eur);
+  return Number.isFinite(v) && v >= 0 ? v : BULPAY_FEE_EUR;
+}
+function sessionVarCostEur(s) {
+  const v = parseFloat(s.variable_cost_eur);
+  return Number.isFinite(v) && v >= 0 ? v : PROCESSING_COST;
+}
+
+/** Per-user acquisition cost from CSV, or channel fallback (same blend as generator). */
+function userAcquisitionCostEur(u) {
+  const raw = u.acquisition_cost_eur;
+  if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+    const n = parseFloat(String(raw).replace(/^\uFEFF/, '').trim().replace(',', '.'));
+    if (Number.isFinite(n) && n > 0) return n;
+  }
+  const ch = String(u.acquisition_channel || 'organic').toLowerCase();
+  return CHANNEL_FALLBACK_CAC_EUR[ch] ?? CHANNEL_FALLBACK_CAC_EUR.organic;
+}
+
+/** Mean attributed acquisition cost for users who registered in [start, end). */
+function computeCohortCAC(filteredUsers, start, end) {
+  const cohort = filterUsersByRegistrationRange(filteredUsers, start, end);
+  if (!cohort.length) return null;
+  const costs = cohort.map(u => userAcquisitionCostEur(u)).filter(n => Number.isFinite(n) && n > 0);
+  if (!costs.length) return null;
+  return costs.reduce((a, b) => a + b, 0) / costs.length;
+}
+
+/** Users registered before a date: the base for that month's MAU rate. */
+function countRegisteredBy(users, date) {
+  return users.filter(u => { const d = parseDate(u.registered_at); return d && d < date; }).length;
+}
+
+/** Blended gross margin from per-transaction fee & variable cost in CSV. */
+function computeGrossMarginMetrics(sessions) {
+  const rows = completedSends(sessions);
+  if (!rows.length) {
+    const pct = (BULPAY_FEE_EUR - PROCESSING_COST) / BULPAY_FEE_EUR;
+    return { pct, avgFee: BULPAY_FEE_EUR, avgCost: PROCESSING_COST };
+  }
+  let totalFee = 0;
+  let totalCost = 0;
+  rows.forEach(s => {
+    totalFee += sessionFeeEur(s);
+    totalCost += sessionVarCostEur(s);
+  });
+  return {
+    pct: totalFee > 0 ? (totalFee - totalCost) / totalFee : 0,
+    avgFee: totalFee / rows.length,
+    avgCost: totalCost / rows.length,
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   METRIC COMPUTATIONS — Existing (Health Pulse / Financial)
+═══════════════════════════════════════════════════════════════════════ */
+
+function monthlyMAU(sessions, year, m) {
+  const s = new Date(year, m - 1, 1), e = new Date(year, m, 1);
+  const ids = new Set();
+  sessions.forEach(se => { const d = parseDate(se.started_at); if (inRange(d, s, e)) ids.add(se.user_id); });
+  return ids.size;
+}
+
+function computeNSM(filteredSessions) {
+  const { start, end } = getDateRange();
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  let totalTxns = 0, sumMAU = 0;
+  const periods = [];
+
+  while (cur < end) {
+    const nm  = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    const bEnd = new Date(Math.min(nm.getTime(), end.getTime()));
+    const mauSet = new Set();
+    let txns = 0;
+    filteredSessions.forEach(s => {
+      const d = parseDate(s.started_at);
+      if (!inRange(d, cur, bEnd)) return;
+      mauSet.add(s.user_id);
+      if (s.core_action_performed === 'send'
+          && parseInt(s.funnel_step_reached) === 6
+          && (state.paymentType === 'all' || s.payment_type === state.paymentType)) {
+        txns++;
+      }
+    });
+    const mau = mauSet.size;
+    totalTxns += txns;
+    sumMAU    += mau;
+    const yr = cur.getFullYear() !== 2026 ? ` '${String(cur.getFullYear()).slice(2)}` : '';
+    periods.push({
+      label: `${MONTH_NAMES[cur.getMonth()]}${yr}`,
+      nsm: mau > 0 ? txns / mau : 0,
+      mau,
+      txns,
+    });
+    cur = nm;
+  }
+
+  return {
+    nsmOverall: sumMAU > 0 ? totalTxns / sumMAU : 0,
+    totalTxns,
+    sumMAU,
+    periods,
+  };
+}
+
+/** Cohorts are grouped by the month of each user's first session, not by registration month:
+ *  some users register in one month and first log in during the next. */
+function computeCohortRetention() {
+  const filteredUsers = getFilteredUsers();
+  const allSessions = state.sessions;
+
+  const sessByUser = {};
+  allSessions.forEach(s => {
+    if (!sessByUser[s.user_id]) sessByUser[s.user_id] = [];
+    sessByUser[s.user_id].push(parseDate(s.started_at));
+  });
+  const firstSession = {};
+  Object.keys(sessByUser).forEach(id => {
+    firstSession[id] = sessByUser[id].reduce((min, d) => (d < min ? d : min));
+  });
+
+  const { end } = getDateRange();
+  const cohortMonths = [];
+  let cm = new Date(end.getFullYear(), end.getMonth() - 1, 1);
+  for (let i = 0; i < 6; i++) {
+    if (cm < new Date(2024, 3, 1)) break;
+    cohortMonths.unshift(new Date(cm));
+    cm = new Date(cm.getFullYear(), cm.getMonth() - 1, 1);
+  }
+
+  const DATASET_END = new Date(2026, 3, 1);
+
+  const computed = cohortMonths.map(cm => {
+    const cy = cm.getFullYear(), cmo = cm.getMonth() + 1;
+    const cohortUsers = filteredUsers.filter(u => {
+      const d = firstSession[u.user_id];
+      return d && d.getFullYear() === cy && d.getMonth() + 1 === cmo;
+    });
+    const yr = cy !== 2026 ? ` '${String(cy).slice(2)}` : '';
+    return {
+      label: `${MONTH_NAMES[cmo - 1]}${yr}`,
+      n: cohortUsers.length,
+      year: cy, month: cmo,
+      rates: [0, 1, 2].map(offset => {
+        let ty = cy, tm = cmo + offset;
+        if (tm > 12) { ty++; tm -= 12; }
+        const targetStart = new Date(ty, tm - 1, 1);
+        if (targetStart >= DATASET_END) return null;
+        if (!cohortUsers.length) return null;
+        const retained = cohortUsers.filter(u => {
+          const uSess = sessByUser[u.user_id] || [];
+          const targetEnd = new Date(ty, tm, 1);
+          return uSess.some(d => inRange(d, targetStart, targetEnd));
+        }).length;
+        return retained / cohortUsers.length;
+      }),
+    };
+  });
+
+  const avgs = [0, 1, 2].map(col => {
+    const valid = computed.filter(c => c.rates[col] !== null && c.n > 0);
+    if (!valid.length) return null;
+    const totalN = valid.reduce((s, c) => s + c.n, 0);
+    return valid.reduce((s, c) => s + c.rates[col] * c.n, 0) / totalN;
+  });
+
+  return { cohorts: computed, avgs };
+}
+
+function computeGMV(sessions) {
+  return completedSends(sessions).reduce((s, r) => s + (parseFloat(r.amount_eur) || 0), 0);
+}
+function computeATV(sessions) {
+  const rows = completedSends(sessions);
+  if (!rows.length) return 0;
+  return rows.reduce((s, r) => s + (parseFloat(r.amount_eur) || 0), 0) / rows.length;
+}
+
+function buildMonthlyBalanceSums(filteredUserIds) {
+  const sums = {};
+  state.balances.forEach(b => {
+    if (!filteredUserIds.has(b.user_id)) return;
+    if (!sums[b.year_month]) sums[b.year_month] = 0;
+    sums[b.year_month] += parseFloat(b.balance_eur) || 0;
+  });
+  return sums;
+}
+
+function getBalanceAtDate(monthSums, date) {
+  const sortedYMs = Object.keys(monthSums).sort();
+  if (!sortedYMs.length) return 0;
+  const ymStr = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}`;
+  const prevYMs = sortedYMs.filter(ym => ym <= ymStr);
+  const nextYMs = sortedYMs.filter(ym => ym > ymStr);
+  if (!prevYMs.length) return monthSums[sortedYMs[0]];
+  if (!nextYMs.length) return monthSums[prevYMs[prevYMs.length - 1]];
+  const p = prevYMs[prevYMs.length - 1];
+  const n = nextYMs[0];
+  const pd = ymToDate(p), nd = ymToDate(n);
+  const t = (date - pd) / (nd - pd);
+  return monthSums[p] * (1 - t) + monthSums[n] * t;
+}
+
+function buildGMVSparklinesFromBuckets(sessions, buckets) {
+  return buckets.map(b => {
+    const rows = sessions.filter(s => {
+      const d = parseDate(s.started_at);
+      return s.core_action_performed === 'send'
+        && parseInt(s.funnel_step_reached) === 6
+        && (state.paymentType === 'all' || s.payment_type === state.paymentType)
+        && inRange(d, b.start, b.end);
+    });
+    const gmv = rows.reduce((s, r) => s + (parseFloat(r.amount_eur) || 0), 0);
+    const rev = rows.reduce((s, r) => s + sessionFeeEur(r), 0);
+    return { gmv, atv: rows.length ? gmv / rows.length : null, rev };
+  });
+}
+
+function buildBalanceSparklinesFromBuckets(filteredUserIds, sessions, buckets) {
+  const monthSums = buildMonthlyBalanceSums(filteredUserIds);
+  return buckets.map(b => {
+    const mid = new Date((b.start.getTime() + b.end.getTime()) / 2);
+    const total = getBalanceAtDate(monthSums, mid);
+    const mauSet = new Set();
+    sessions.forEach(s => {
+      const d = parseDate(s.started_at);
+      if (inRange(d, b.start, b.end)) mauSet.add(s.user_id);
+    });
+    const mau = mauSet.size;
+    return { total: Math.round(total), avg: mau > 0 ? total / mau : null };
+  });
+}
+
+function getLastNPeriods(n) {
+  const { start, end } = getDateRange();
+  const buckets = buildPeriodBuckets(start, end);
+  return buckets.slice(-n);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   METRIC COMPUTATIONS — New (V3 additions)
+═══════════════════════════════════════════════════════════════════════ */
+
+/* MoM User Growth — registrations per calendar month */
+function computeMoMUserGrowth(filteredUsers) {
+  const monthCounts = {};
+  filteredUsers.forEach(u => {
+    const d = parseDate(u.registered_at);
+    if (!d) return;
+    const ym = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    monthCounts[ym] = (monthCounts[ym] || 0) + 1;
+  });
+  const sorted = Object.keys(monthCounts).sort();
+  const result = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const ym = sorted[i];
+    const cur = monthCounts[ym];
+    const prev = i > 0 ? monthCounts[sorted[i-1]] : null;
+    const growth = (prev !== null && prev > 0) ? (cur - prev) / prev : null;
+    result.push({ ym, count: cur, growth });
+  }
+  return result;
+}
+
+/** Registration counts per period bucket (week / month / quarter — matches filter). */
+function buildBucketedRegistrations(filteredUsers, start, end) {
+  const buckets = buildPeriodBuckets(start, end);
+  return buckets.map(b => {
+    let count = 0;
+    filteredUsers.forEach(u => {
+      const d = parseDate(u.registered_at);
+      if (d && inRange(d, b.start, b.end)) count++;
+    });
+    return { start: b.start, end: b.end, label: b.label, count };
+  });
+}
+
+/** Compact x-axis label for the registrations chart (weeks get year to avoid ambiguity). */
+function regChartAxisLabel(bucket) {
+  const bd = state.periodBreakdown;
+  if (bd === 'week') {
+    const y = bucket.start.getFullYear();
+    const yr = y !== 2026 ? ` '${String(y).slice(-2)}` : '';
+    return `${MONTH_NAMES[bucket.start.getMonth()]} ${bucket.start.getDate()}${yr}`;
+  }
+  return bucket.label;
+}
+
+const PERIOD_DELTA_WORD = { week: 'WoW', month: 'MoM', quarter: 'QoQ' };
+
+/* Revenue = sum of per-txn fees on completed sends */
+function computeRevenue(sessions) {
+  return completedSends(sessions).reduce((sum, s) => sum + sessionFeeEur(s), 0);
+}
+
+/* ARPU = average revenue per registered user, active or not */
+function computeARPU(revenue, registeredCount) {
+  if (!registeredCount) return 0;
+  return revenue / registeredCount;
+}
+
+/* Revenue per Active User = Revenue ÷ MAU */
+function computeRevenuePerActiveUser(revenue, mauCount) {
+  if (!mauCount) return 0;
+  return revenue / mauCount;
+}
+
+/* LTV = revenue per active user × gross margin × average lifespan, where lifespan = min(1/churn, 60) months */
+function computeLTV(revenuePerActiveUser, grossMargin, churnRate) {
+  const avgLifespan = churnRate > 0 ? Math.min(1 / churnRate, 60) : 60;
+  return revenuePerActiveUser * grossMargin * avgLifespan;
+}
+
+/* Onboarding & Activation Funnel (4 steps): ops volumes + user-level activation */
+function computeRegistrationFunnel(filteredOps, filteredUsers, allSessions) {
+  const { start, end } = getDateRange();
+
+  const allInstalls   = filteredOps.reduce((s, o) => s + (parseInt(o.app_installs) || 0), 0);
+  const allKycStarted = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_started)   || 0), 0);
+  const allKycPassed  = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_approved) || 0), 0);
+
+  /* Steps 3 and 4: users who registered (KYC completed) in the selected range,
+     aligned with kyc_approved totals in ops for the same months. */
+  const periodUsers = filteredUsers.filter(u => {
+    const d = parseDate(u.registered_at);
+    return d && d >= start && d < end;
+  });
+
+  /* Installs and started checks have no device or age in the data. With one of those
+     filters on, both are estimated from the group's share of completed checks. */
+  const estimated    = state.deviceOS !== 'all' || state.ageCohort !== 'all';
+  const share        = !estimated ? 1 : allKycPassed > 0 ? periodUsers.length / allKycPassed : 0;
+  const installs     = Math.round(allInstalls * share);
+  const kycStarted   = Math.round(allKycStarted * share);
+  const kycCompleted = estimated ? periodUsers.length : allKycPassed;
+  const mark         = estimated ? ' (estimate)' : '';
+
+  const userSessLookup = {};
+  allSessions.forEach(s => {
+    if (!userSessLookup[s.user_id]) userSessLookup[s.user_id] = [];
+    userSessLookup[s.user_id].push(s);
+  });
+
+  const ACTIVATION_DAYS = 7;
+
+  const activatedCount = periodUsers.filter(u => {
+    const reg = parseDate(u.registered_at);
+    if (!reg) return false;
+    const windowEnd = addDays(reg, ACTIVATION_DAYS);
+    const uSess = userSessLookup[u.user_id] || [];
+    return uSess.some(s => {
+      if (s.core_action_performed !== 'send' || parseInt(s.funnel_step_reached) !== 6) return false;
+      if (state.paymentType !== 'all' && s.payment_type !== state.paymentType) return false;
+      const sd = parseDate(s.started_at);
+      return sd && sd >= reg && sd <= windowEnd;
+    });
+  }).length;
+
+  /* Steps 1–3 capped monotonically; step 4 cannot exceed KYC completed */
+  const cappedKycStarted   = Math.min(kycStarted, installs);
+  const cappedKycCompleted = Math.min(kycCompleted, cappedKycStarted);
+  const cappedActivated    = Math.min(activatedCount, cappedKycCompleted);
+
+  return [
+    { step: `App Installs${mark}`,           count: installs },
+    { step: `KYC Started${mark}`,            count: cappedKycStarted },
+    { step: 'KYC Completed',                 count: cappedKycCompleted },
+    { step: 'First payment ≤7d', count: cappedActivated },
+  ];
+}
+
+/**
+ * Per acquisition_channel: % of new registrations with a completed send within 7 days of registration
+ * (funnel step 4 definition; payment-type filter applies). Sorted by cohort size (n) descending.
+ */
+function computeActivationRateByChannel(periodUsers, allSessions) {
+  const userSessLookup = {};
+  allSessions.forEach(s => {
+    if (!userSessLookup[s.user_id]) userSessLookup[s.user_id] = [];
+    userSessLookup[s.user_id].push(s);
+  });
+  const ACTIVATION_DAYS = 7;
+  const isActivated7d = u => {
+    const reg = parseDate(u.registered_at);
+    if (!reg) return false;
+    const windowEnd = addDays(reg, ACTIVATION_DAYS);
+    const uSess = userSessLookup[u.user_id] || [];
+    return uSess.some(s => {
+      if (s.core_action_performed !== 'send' || parseInt(s.funnel_step_reached) !== 6) return false;
+      if (state.paymentType !== 'all' && s.payment_type !== state.paymentType) return false;
+      const sd = parseDate(s.started_at);
+      return sd && sd >= reg && sd <= windowEnd;
+    });
+  };
+  const agg = {};
+  periodUsers.forEach(u => {
+    const key = u.acquisition_channel || 'unknown';
+    if (!agg[key]) agg[key] = { n: 0, activated: 0 };
+    agg[key].n += 1;
+    if (isActivated7d(u)) agg[key].activated += 1;
+  });
+  const rows = Object.keys(agg).map(key => {
+    const { n, activated } = agg[key];
+    return {
+      key,
+      label: formatAcquisitionChannelLabel(key),
+      n,
+      activated,
+      rate: n ? activated / n : 0,
+    };
+  });
+  rows.sort((a, b) => b.n - a.n);
+  return rows;
+}
+
+function formatAcquisitionChannelLabel(key) {
+  if (key === 'unknown') return 'Unknown';
+  return key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+/**
+ * Acquisition channel counts per calendar bucket (week / month / quarter — matches period breakdown).
+ * Only users with registered_at in [start, end) are considered (same buckets as New User Registrations).
+ */
+function buildBucketedChannelSplit(filteredUsers, start, end) {
+  const buckets = buildPeriodBuckets(start, end);
+  const splits = buckets.map(() => ({}));
+  filteredUsers.forEach(u => {
+    const d = parseDate(u.registered_at);
+    if (!d || !inRange(d, start, end)) return;
+    for (let i = 0; i < buckets.length; i++) {
+      const b = buckets[i];
+      if (inRange(d, b.start, b.end)) {
+        const ch = u.acquisition_channel || 'unknown';
+        splits[i][ch] = (splits[i][ch] || 0) + 1;
+        break;
+      }
+    }
+  });
+  const totals = splits.map(s => Object.values(s).reduce((a, v) => a + v, 0));
+  const keySet = new Set();
+  splits.forEach(s => Object.keys(s).forEach(k => keySet.add(k)));
+  const channelKeys = Array.from(keySet).sort((a, b) => {
+    const sa = splits.reduce((n, s) => n + (s[a] || 0), 0);
+    const sb = splits.reduce((n, s) => n + (s[b] || 0), 0);
+    return sb - sa;
+  });
+  return { buckets, splits, channelKeys, totals };
+}
+
+/* Bilateral Transaction Rate: share of P2P senders with at least one two-way
+   relationship (A has paid B and B has paid A). Contacts outside the device or age
+   filter still count, so payments are read from all users between start and end. */
+function computeBilateralMetrics(sessions, start, end) {
+  const isP2PSend = s => s.core_action_performed === 'send'
+    && parseInt(s.funnel_step_reached) === 6 && s.payment_type === 'p2p';
+  const senders = new Set(sessions.filter(isP2PSend).map(s => s.user_id));
+  const paid = new Set();
+  state.sessions.forEach(s => {
+    if (isP2PSend(s) && s.recipient_user_id && inRange(parseDate(s.started_at), start, end)) {
+      paid.add(`${s.user_id}>${s.recipient_user_id}`);
+    }
+  });
+  const senderCount = senders.size;
+  if (!senderCount) return { rate: null, senderCount: 0 };
+  const twoWay = new Set();
+  paid.forEach(pair => {
+    const [a, b] = pair.split('>');
+    if (senders.has(a) && paid.has(`${b}>${a}`)) twoWay.add(a);
+  });
+  return { rate: twoWay.size / senderCount, senderCount };
+}
+
+function computeBilateralTransactionRate(sessions) {
+  const { start, end } = getDateRange();
+  const m = computeBilateralMetrics(sessions, start, end);
+  return m.rate == null ? 0 : m.rate;
+}
+
+/** Running total: transfers from the start of the range to the end of each period. */
+function computeBilateralSeriesByBuckets(sessions, buckets) {
+  return buckets.map(b => {
+    const inBucket = sessions.filter(s => inRange(parseDate(s.started_at), buckets[0].start, b.end));
+    const m = computeBilateralMetrics(inBucket, buckets[0].start, b.end);
+    return {
+      label: b.label,
+      rate: m.rate,
+      senderCount: m.senderCount,
+    };
+  });
+}
+
+/* Ops Metrics (from bulpay_ops.csv) */
+function computeOpsMetrics(filteredOps) {
+  if (!filteredOps.length) return { crashRate: null, uptime: null, kycPassRate: null, kycStarted: 0, kycApproved: 0, incidents: 0 };
+  const crashRate = filteredOps.reduce((s, o) => s + (parseFloat(o.crash_rate_per_1000) || 0), 0) / filteredOps.length;
+  const uptime = filteredOps.reduce((s, o) => s + (parseFloat(o.uptime_pct) || 0), 0) / filteredOps.length;
+  const totalKycStarted = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_started) || 0), 0);
+  const totalKycApproved = filteredOps.reduce((s, o) => s + (parseInt(o.kyc_approved) || 0), 0);
+  const kycPassRate = totalKycStarted > 0 ? totalKycApproved / totalKycStarted : null;
+  const incidents = filteredOps.reduce((s, o) => s + (parseInt(o.regulatory_incidents) || 0), 0);
+  return { crashRate, uptime, kycPassRate, kycStarted: totalKycStarted, kycApproved: totalKycApproved, incidents };
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════
+   METRIC COMPUTATIONS — User Behaviour / Payment Flow (existing)
+═══════════════════════════════════════════════════════════════════════ */
+
+function computeHeatmap(sessions) {
+  const matrix = DAYS_ORDER.map(() => new Array(24).fill(0));
+  sessions.forEach(s => {
+    const dayIdx = DAYS_ORDER.indexOf(s.day_of_week);
+    const hour   = parseInt(s.hour_of_day);
+    if (dayIdx >= 0 && !isNaN(hour) && hour >= 0 && hour < 24) matrix[dayIdx][hour]++;
+  });
+  return matrix;
+}
+
+function computePaymentFreqDist(sessions) {
+  const counts = {};
+  completedSends(sessions).forEach(s => { counts[s.user_id] = (counts[s.user_id] || 0) + 1; });
+  const bins = [0, 0, 0, 0, 0];
+  Object.values(counts).forEach(c => {
+    if      (c === 1) bins[0]++;
+    else if (c <= 3)  bins[1]++;
+    else if (c <= 6)  bins[2]++;
+    else if (c <= 10) bins[3]++;
+    else              bins[4]++;
+  });
+  return { labels: ['1','2–3','4–6','7–10','10+'], bins };
+}
+
+function computeTimeToFirstPayment(filteredUsers, allSessions) {
+  const bins = [0, 0, 0, 0, 0, 0];
+  filteredUsers.forEach(u => {
+    const regDate = parseDate(u.registered_at);
+    if (!regDate) return;
+    const completed = allSessions
+      .filter(s => s.user_id === u.user_id && s.core_action_performed === 'send' && parseInt(s.funnel_step_reached) === 6)
+      .map(s => parseDate(s.started_at)).filter(Boolean);
+    if (!completed.length) return;
+    const first = completed.reduce((min, d) => d < min ? d : min);
+    const days  = Math.floor((first - regDate) / 86400000);
+    if      (days <= 1)  bins[0]++;
+    else if (days <= 3)  bins[1]++;
+    else if (days <= 7)  bins[2]++;
+    else if (days <= 14) bins[3]++;
+    else if (days <= 30) bins[4]++;
+    else                 bins[5]++;
+  });
+  return { labels: ['0–1 d','2–3 d','4–7 d','8–14 d','15–30 d','30+ d'], bins };
+}
+
+/** NPS = % promoters (9-10) minus % detractors (0-6) among the survey answers in the period. */
+const NPS_TARGET = 50;   /* market research, section 8.4 */
+function computeNPS(filteredUsers, start, end) {
+  const scores = filteredUsers
+    .filter(u => u.nps_month && inRange(ymToDate(u.nps_month), start, end))
+    .map(u => Number(u.nps_score));
+  if (!scores.length) return { score: null, answers: 0 };
+  const promoters  = scores.filter(n => n >= 9).length;
+  const detractors = scores.filter(n => n <= 6).length;
+  return { score: Math.round((promoters - detractors) / scores.length * 100), answers: scores.length };
+}
+
+function computeCardsPerUser(users) {
+  const dist = [0,0,0,0];
+  users.forEach(u => { const n=parseInt(u.num_linked_cards); if(n>=1&&n<=4) dist[n-1]++; });
+  return dist;
+}
+
+function computeFunnel(sessions) {
+  const sends = sessions.filter(s => s.core_action_performed === 'send');
+  return [1,2,3,4,5,6].map(step => ({
+    step, count: sends.filter(s => parseInt(s.funnel_step_reached) >= step).length,
+  }));
+}
+
+function computeTimeToComplete(sessions) {
+  const bins = [0,0,0,0,0];
+  completedSends(sessions).forEach(s => {
+    const dur = parseFloat(s.payment_duration_seconds);
+    if (isNaN(dur)) return;
+    if      (dur <=  10) bins[0]++;
+    else if (dur <=  30) bins[1]++;
+    else if (dur <=  60) bins[2]++;
+    else if (dur <= 120) bins[3]++;
+    else                 bins[4]++;
+  });
+  return { labels: ['0–10 s','10–30 s','30–60 s','60–120 s','120+ s'], bins };
+}
+
+function computePinAttempts(sessions) {
+  const relevant = sessions.filter(s =>
+    s.core_action_performed === 'send'
+    && parseInt(s.funnel_step_reached) >= 5
+    && s.pin_attempts !== '' && s.pin_attempts != null
+    && (state.paymentType === 'all' || s.payment_type === state.paymentType)
+  );
+  if (!relevant.length) return 0;
+  return relevant.reduce((sum,s) => sum + (parseFloat(s.pin_attempts)||0), 0) / relevant.length;
+}
+
+/** User tapped confirm after PIN (or legacy CSV: completed funnel step 6). */
+function sessionPaymentSubmitted(s) {
+  if (s.payment_submitted === 'true') return true;
+  if (s.payment_submitted === 'false') return false;
+  return parseInt(s.funnel_step_reached, 10) === 6;
+}
+
+/** Successful settlement ÷ submitted sends; excludes abandons before commit. */
+function computePostCommitSuccessRate(sessions) {
+  const pool = sessions.filter(s =>
+    s.core_action_performed === 'send'
+    && (state.paymentType === 'all' || s.payment_type === state.paymentType)
+    && sessionPaymentSubmitted(s)
+  );
+  if (!pool.length) return null;
+  const ok = pool.filter(s => s.technical_success === 'true').length;
+  return ok / pool.length;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   METRIC COMPUTATIONS — Executive Strip helpers
+═══════════════════════════════════════════════════════════════════════ */
+
+function computeMonthlyChurnRates(sessions, filteredUserIds) {
+  const monthSets = {};
+  sessions.forEach(s => {
+    if (!filteredUserIds.has(s.user_id)) return;
+    const d = parseDate(s.started_at);
+    if (!d) return;
+    const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (!monthSets[ym]) monthSets[ym] = new Set();
+    monthSets[ym].add(s.user_id);
+  });
+  const sortedYMs = Object.keys(monthSets).sort();
+  const result = [];
+  for (let i = 1; i < sortedYMs.length; i++) {
+    const prev = monthSets[sortedYMs[i - 1]];
+    const curr = monthSets[sortedYMs[i]];
+    const churned = [...prev].filter(uid => !curr.has(uid)).length;
+    result.push({ ym: sortedYMs[i], rate: prev.size > 0 ? churned / prev.size : 0, churned, base: prev.size });
+  }
+  return result;
+}
+
+/** D30 retention: share of users with a session between day 30 and day 60 after registering. */
+function computeD30RetentionBlended(filteredUsers) {
+  const DATASET_END = new Date(2026, 3, 1);
+  const sessByUser = {};
+  state.sessions.forEach(s => {
+    if (!sessByUser[s.user_id]) sessByUser[s.user_id] = [];
+    sessByUser[s.user_id].push(parseDate(s.started_at));
+  });
+  const evaluable = filteredUsers.filter(u => {
+    const reg = parseDate(u.registered_at);
+    return reg && addDays(reg, 60) <= DATASET_END;
+  });
+  if (!evaluable.length) return null;
+  const retained = evaluable.filter(u => {
+    const reg = parseDate(u.registered_at);
+    return (sessByUser[u.user_id] || []).some(d => inRange(d, addDays(reg, 30), addDays(reg, 60)));
+  });
+  return retained.length / evaluable.length;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FORMAT UTILITIES
+═══════════════════════════════════════════════════════════════════════ */
+const fmtEur = (v, dec = 0) =>
+  (v == null || isNaN(v)) ? '—' : '€' + Number(v).toLocaleString('en-US', {
+    minimumFractionDigits: dec, maximumFractionDigits: dec,
+  });
+
+const fmtPct = (v, dec = 0) =>
+  (v == null || isNaN(v)) ? '—' : (v * 100).toFixed(dec) + '%';
+
+function fmtEurAbbrev(v) {
+  if (v == null || isNaN(v)) return '—';
+  const abs = Math.abs(v);
+  const sign = v < 0 ? '-' : '';
+  if (abs >= 1000000) return sign + '€' + (abs / 1000000).toFixed(1) + 'M';
+  if (abs >= 1000) return sign + '€' + Math.round(abs / 1000) + 'K';
+  return sign + '€' + abs.toFixed(0);
+}
+
+/** Upper bound for count bar-chart Y axes (stakeholder-friendly 0, 50, 100, …). */
+function countBarAxisMax(values, step = 50, minMax = 50) {
+  const m = values.length ? Math.max(0, ...values) : 0;
+  if (m === 0) return minMax;
+  return Math.max(minMax, Math.ceil(m / step) * step);
+}
+
+function deltaBadge(cur, prev, higherGood = true, isEur = false, eurDigits = 0) {
+  if (prev == null || isNaN(prev)) return '';
+  if (prev === 0) return (cur === 0 || Object.is(cur, -0))
+    ? '<span class="delta delta-flat">— 0%</span>' : '';
+  const delta = cur - prev, pct = delta / Math.abs(prev) * 100;
+  if (parseFloat(pct.toFixed(1)) === 0) return '<span class="delta delta-flat">— 0%</span>';
+  const pos = pct >= 0, good = higherGood ? pos : !pos;
+  const cls = good ? 'delta-up' : 'delta-down', arrow = pos ? '▲' : '▼';
+  const label = isEur
+    ? `${pos?'+':''}${fmtEur(delta,eurDigits)} (${pos?'+':''}${pct.toFixed(1)}%)`
+    : `${pos?'+':''}${pct.toFixed(1)}%`;
+  return `<span class="delta ${cls}">${arrow} ${label}</span>`;
+}
+
+/** Latest month in the selected range and the month before it; null if the range is one month. */
+function getLatestTwoMonths() {
+  const { start, end } = getDateRange();
+  const curStart  = new Date(end.getFullYear(), end.getMonth() - 1, 1);
+  const prevStart = new Date(end.getFullYear(), end.getMonth() - 2, 1);
+  if (prevStart < start) return null;
+  const label = d => MONTH_NAMES[d.getMonth()]
+    + (d.getFullYear() !== 2026 ? ` '${String(d.getFullYear()).slice(2)}` : '');
+  return { curStart, prevStart, end, curLabel: label(curStart), prevLabel: label(prevStart) };
+}
+
+/** Adds the comparison behind a change badge as its tooltip (see "Badge tooltip" below). */
+function withDeltaTip(badge, tip) {
+  return badge ? badge.replace('<span ', `<span tabindex="0" data-delta-tip="${tip}" `) : '';
+}
+
+/** E.g. "MoM · Mar vs Feb (58 vs 54)"; empty if the range is one month. */
+function momTip(values) {
+  const months = getLatestTwoMonths();
+  return months ? `MoM · ${months.curLabel} vs ${months.prevLabel} (${values})` : '';
+}
+
+/** Month-over-month badge; the two months and their values are in its tooltip. */
+function setMoMDelta(id, cur, prev, fmt) {
+  const badge = getLatestTwoMonths() && cur != null && prev ? deltaBadge(cur, prev) : '';   /* nothing to compare: no badge */
+  document.getElementById(id).innerHTML = badge && withDeltaTip(badge, momTip(`${fmt(cur)} vs ${fmt(prev)}`));
+}
+
+function monthlyHTML(items) {
+  return items.map(([lbl, val]) =>
+    `<div class="monthly-item">
+       <div class="monthly-lbl">${lbl}</div>
+       <div class="monthly-val">${val}</div>
+     </div>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SPARKLINE X-AXIS LABELS
+═══════════════════════════════════════════════════════════════════════ */
+function renderSparklineAxis(containerId, buckets) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const n = buckets.length;
+  if (!n) return;
+  const indices = n <= 5
+    ? buckets.map((_, i) => i)
+    : [0, Math.floor(n/4), Math.floor(n/2), Math.floor(3*n/4), n-1];
+  container.innerHTML = indices.map((idx, li) => {
+    const pos = n > 1 ? idx / (n - 1) * 100 : 0;
+    let transform = 'translateX(-50%)';
+    if (li === 0) transform = 'translateX(0%)';
+    else if (li === indices.length - 1) transform = 'translateX(-100%)';
+    return `<span class="sparkline-axis-label" style="left:${pos.toFixed(2)}%;transform:${transform}">${buckets[idx].label}</span>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 2 RENDERERS — Health Pulse
+═══════════════════════════════════════════════════════════════════════ */
+
+function renderNSM(filteredSessions) {
+  const { nsmOverall, periods, totalTxns, sumMAU } = computeNSM(filteredSessions);
+  const hero = document.getElementById('nsm-hero');
+  const momEl = document.getElementById('nsm-mom-delta');
+  const axisEl = document.getElementById('nsm-spark-axis');
+
+  if (!periods.length) {
+    hero.textContent = '—';
+    hero.title = '';
+    momEl.innerHTML = '';
+    if (instNsmSpark) { instNsmSpark.destroy(); instNsmSpark = null; }
+    if (axisEl) axisEl.innerHTML = '';
+    drawNSMBullet(0);
+    return;
+  }
+
+  hero.textContent = nsmOverall.toFixed(2);
+  if (sumMAU > 0) {
+    hero.title =
+      `${totalTxns.toLocaleString()} completed sends ÷ ${sumMAU.toLocaleString()} user-months = ${nsmOverall.toFixed(2)} txns/MAU (MAU-weighted). Chart tooltips show per-month breakdown.`;
+  } else {
+    hero.title = '';
+  }
+
+  const nsmOf = p => (p && p.mau > 0 ? p.nsm : null);
+  setMoMDelta('nsm-mom-delta', nsmOf(periods[periods.length - 1]), nsmOf(periods[periods.length - 2]), v => v.toFixed(2));
+
+  drawNSMBullet(nsmOverall);
+
+  const canvas = document.getElementById('nsm-spark');
+  if (!canvas) return;
+  if (instNsmSpark) instNsmSpark.destroy();
+  const ctx = canvas.getContext('2d');
+  const nsmSeries = periods.map(p => p.nsm);
+  instNsmSpark = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: periods.map(p => p.label),
+      datasets: [{
+        data: nsmSeries,
+        borderColor: '#2563EB',
+        borderWidth: 2,
+        tension: 0.35,
+        fill: true,
+        backgroundColor: 'rgba(37,99,235,0.11)',
+        pointRadius: periods.length <= 18 ? 2.5 : 0,
+        pointHoverRadius: 5,
+        spanGaps: true,
+      }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          padding: 10,
+          bodyFont: { family: 'Roboto, sans-serif', size: 13 },
+          callbacks: {
+            label(ctx) {
+              const p = periods[ctx.dataIndex];
+              if (!p) return '';
+              return ` ${p.nsm.toFixed(2)} txns / active · ${p.mau.toLocaleString()} MAU · ${p.txns.toLocaleString()} sends`;
+            },
+          },
+        },
+      },
+      scales: { x: { display: false }, y: { display: false } },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+  renderSparklineAxis('nsm-spark-axis', periods);
+}
+
+function drawNSMBullet(value) {
+  const svg = document.getElementById('nsm-svg');
+  if (!svg) return;
+  const W   = svg.getBoundingClientRect().width || svg.parentElement.clientWidth || 280;
+  const H   = 58, MAX = 5, BAR_Y = 26, BAR_H = 16;
+  const x = v => (v / MAX) * W;
+  const needleRaw = x(Math.min(Math.max(value, 0), MAX));
+  const needle = Math.min(Math.max(needleRaw, 6), W - 6);
+  const nc = value < 2 ? '#EF4444' : value < 3 ? '#D97706' : '#16A34A';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <rect x="${x(0)}" y="${BAR_Y}" width="${x(2) - x(0)}" height="${BAR_H}" fill="rgba(239,68,68,0.12)"  rx="3"/>
+    <rect x="${x(2)}" y="${BAR_Y}" width="${x(3) - x(2)}" height="${BAR_H}" fill="rgba(217,119,6,0.12)"/>
+    <rect x="${x(3)}" y="${BAR_Y}" width="${x(MAX) - x(3)}" height="${BAR_H}" fill="rgba(22,163,74,0.12)"  rx="3"/>
+    <line x1="${x(2)}" y1="${BAR_Y}" x2="${x(2)}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.09)" stroke-width="1"/>
+    <line x1="${x(3)}" y1="${BAR_Y}" x2="${x(3)}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.09)" stroke-width="1"/>
+    <text x="${x(3)}" y="13" text-anchor="middle" font-size="9" fill="#2563EB" font-family="Roboto,sans-serif" font-weight="600">Target</text>
+    <line x1="${x(3)}" y1="${BAR_Y-3}" x2="${x(3)}" y2="${BAR_Y+BAR_H+3}" stroke="#2563EB" stroke-width="2" stroke-dasharray="4,3"/>
+    ${[0,1,2,3,4,5].map(v=>`<text x="${x(v)}" y="${BAR_Y+BAR_H+12}" text-anchor="middle" font-size="10" fill="#64748B" font-family="Roboto,sans-serif">${v}</text>`).join('')}
+    <polygon points="${needle},${BAR_Y-1} ${needle-5},${BAR_Y-10} ${needle+5},${BAR_Y-10}" fill="${nc}"/>
+    <line x1="${needle}" y1="${BAR_Y}" x2="${needle}" y2="${BAR_Y+BAR_H}" stroke="${nc}" stroke-width="2.5"/>
+  `;
+}
+
+/** PIN gauge band edges (attempts): Good 1–1.5, Caution 1.5–3, Poor 3–5. Equal thirds on screen. */
+const PIN_G_MIN = 1;
+const PIN_G_GOOD = 1.5;
+const PIN_G_WARN = 3;
+const PIN_G_MAX = 5;
+
+/** Map PIN attempts to x so each band (Good / Caution / Poor) spans exactly W/3 — linear within band. */
+function xPinPiecewise(v, W) {
+  const w3 = W / 3;
+  const clamped = Math.min(PIN_G_MAX, Math.max(PIN_G_MIN, v));
+  if (clamped <= PIN_G_GOOD) {
+    const t = (clamped - PIN_G_MIN) / (PIN_G_GOOD - PIN_G_MIN);
+    return t * w3;
+  }
+  if (clamped <= PIN_G_WARN) {
+    const t = (clamped - PIN_G_GOOD) / (PIN_G_WARN - PIN_G_GOOD);
+    return w3 + t * w3;
+  }
+  const t = (clamped - PIN_G_WARN) / (PIN_G_MAX - PIN_G_WARN);
+  return 2 * w3 + t * w3;
+}
+
+/** Post-commit gauge domain: Poor 95.5–97 · Caution 97–98.5 · Good 98.5–100 (equal thirds on screen, linear within band). */
+const PC_G_MIN = 95.5;
+const PC_G_P2C = 97;
+const PC_G_C2G = 98.5;
+const PC_G_MAX = 100;
+
+function xPostPiecewise(pct, W) {
+  const w3 = W / 3;
+  const clamped = Math.min(PC_G_MAX, Math.max(PC_G_MIN, pct));
+  if (clamped <= PC_G_P2C) {
+    const t = (clamped - PC_G_MIN) / (PC_G_P2C - PC_G_MIN);
+    return t * w3;
+  }
+  if (clamped <= PC_G_C2G) {
+    const t = (clamped - PC_G_P2C) / (PC_G_C2G - PC_G_P2C);
+    return w3 + t * w3;
+  }
+  const t = (clamped - PC_G_C2G) / (PC_G_MAX - PC_G_C2G);
+  return 2 * w3 + t * w3;
+}
+
+function drawPINBullet(value) {
+  const svg = document.getElementById('pin-svg');
+  if (!svg) return;
+  const W = svg.getBoundingClientRect().width || svg.parentElement.clientWidth || 280;
+  const H = 54, BAR_Y = 22, BAR_H = 18;
+  const w3 = W / 3;
+  const xP = (v) => xPinPiecewise(v, W);
+  const needleRaw = xP(value);
+  const needle = Math.min(Math.max(needleRaw, 2), W - 2);
+  const nc = value <= PIN_G_GOOD ? '#16A34A' : value <= PIN_G_WARN ? '#D97706' : '#EF4444';
+  const pinTickStyle = (v) => {
+    const fill = v <= PIN_G_GOOD ? '#15803d' : v <= PIN_G_WARN ? '#b45309' : '#b91c1c';
+    const boundary = v === PIN_G_GOOD || v === PIN_G_WARN;
+    const fs = '12';
+    const fw = boundary ? '600' : '500';
+    return { fill, fs, fw };
+  };
+  const pinTicks = [1, 1.5, 2, 3, 4, 5];
+  const pinLabels = ['1', '1.5', '2', '3', '4', '5'];
+  const ty = BAR_Y + BAR_H + 13;
+  const inset = Math.min(6, w3 * 0.08);
+  const pinAxis = pinTicks.map((v, i) => {
+    const { fill, fs, fw } = pinTickStyle(v);
+    let ax = xP(v);
+    let anchor = 'middle';
+    if (v === PIN_G_MIN) { anchor = 'start'; ax = inset; }
+    if (v === PIN_G_MAX) { anchor = 'end'; ax = W - inset; }
+    return `<text x="${ax}" y="${ty}" text-anchor="${anchor}" font-size="${fs}" font-weight="${fw}" fill="${fill}" font-family="Roboto,sans-serif">${pinLabels[i]}</text>`;
+  }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <rect x="0"       y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(22,163,74,0.18)"  rx="3"/>
+    <rect x="${w3}"   y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(217,119,6,0.16)"/>
+    <rect x="${2*w3}" y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(239,68,68,0.14)" rx="3"/>
+    <line x1="${w3}" y1="${BAR_Y}" x2="${w3}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.14)" stroke-width="1.15"/>
+    <line x1="${2*w3}" y1="${BAR_Y}" x2="${2*w3}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.14)" stroke-width="1.15"/>
+    ${pinAxis}
+    <polygon points="${needle},${BAR_Y-1} ${needle-5},${BAR_Y-10} ${needle+5},${BAR_Y-10}" fill="${nc}"/>
+    <line x1="${needle}" y1="${BAR_Y}" x2="${needle}" y2="${BAR_Y+BAR_H}" stroke="${nc}" stroke-width="2.5"/>
+  `;
+}
+
+/** Rate is 0–1; gauge 95.5–100% for post-commit success (three equal-width bands on screen). */
+function drawPostCommitBullet(rate) {
+  const svg = document.getElementById('post-commit-svg');
+  if (!svg) return;
+  if (rate == null || isNaN(rate)) {
+    svg.setAttribute('viewBox', '0 0 280 54');
+    svg.innerHTML = '';
+    return;
+  }
+  const pct = rate * 100;
+  const W = svg.getBoundingClientRect().width || svg.parentElement.clientWidth || 280;
+  const H = 54, BAR_Y = 22, BAR_H = 18;
+  const w3 = W / 3;
+  const xPo = (v) => xPostPiecewise(v, W);
+  const needle = Math.min(Math.max(xPo(pct), 2), W - 2);
+  const nc = pct >= PC_G_C2G ? '#16A34A' : pct >= PC_G_P2C ? '#D97706' : '#EF4444';
+  const pcTickStyle = (v) => {
+    const fill = v < PC_G_P2C ? '#b91c1c' : v < PC_G_C2G ? '#b45309' : '#15803d';
+    const boundary = v === PC_G_P2C || v === PC_G_C2G;
+    const fs = '12';
+    const fw = boundary ? '600' : '500';
+    return { fill, fs, fw };
+  };
+  const pcTicks = [95.5, 96, 96.5, 97, 97.5, 98, 98.5, 99, 99.5, 100];
+  const pcLabels = ['95.5', '96', '96.5', '97', '97.5', '98', '98.5', '99', '99.5', '100'];
+  const ty = BAR_Y + BAR_H + 13;
+  const inset = Math.min(6, w3 * 0.08);
+  // On narrow cards only the band edges are labelled, so the numbers don't overlap
+  const pcEdgesOnly = W < 370;
+  const pcBandEdges = [PC_G_MIN, PC_G_P2C, PC_G_C2G, PC_G_MAX];
+  const pcAxis = pcTicks.map((v, i) => {
+    if (pcEdgesOnly && !pcBandEdges.includes(v)) return '';
+    const { fill, fs, fw } = pcTickStyle(v);
+    let ax = xPo(v);
+    let anchor = 'middle';
+    if (v === PC_G_MIN) { anchor = 'start'; ax = inset; }
+    if (v === PC_G_MAX) { anchor = 'end'; ax = W - inset; }
+    return `<text x="${ax}" y="${ty}" text-anchor="${anchor}" font-size="${fs}" font-weight="${fw}" fill="${fill}" font-family="Roboto,sans-serif">${pcLabels[i]}</text>`;
+  }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = `
+    <rect x="0"       y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(239,68,68,0.15)"  rx="3"/>
+    <rect x="${w3}"   y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(217,119,6,0.16)"/>
+    <rect x="${2*w3}" y="${BAR_Y}" width="${w3}" height="${BAR_H}" fill="rgba(22,163,74,0.18)" rx="3"/>
+    <line x1="${w3}" y1="${BAR_Y}" x2="${w3}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.14)" stroke-width="1.15"/>
+    <line x1="${2*w3}" y1="${BAR_Y}" x2="${2*w3}" y2="${BAR_Y+BAR_H}" stroke="rgba(0,0,0,0.14)" stroke-width="1.15"/>
+    ${pcAxis}
+    <polygon points="${needle},${BAR_Y-1} ${needle-5},${BAR_Y-10} ${needle+5},${BAR_Y-10}" fill="${nc}"/>
+    <line x1="${needle}" y1="${BAR_Y}" x2="${needle}" y2="${BAR_Y+BAR_H}" stroke="${nc}" stroke-width="2.5"/>
+  `;
+}
+
+function renderMAU(filteredSessions, filteredUsers) {
+  const { start, end } = getDateRange();
+  const monthBuckets = [];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cur < end) {
+    const nm = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    const bEnd = new Date(Math.min(nm.getTime(), end.getTime()));
+    const mauSet = new Set();
+    filteredSessions.forEach(s => {
+      const d = parseDate(s.started_at);
+      if (inRange(d, cur, bEnd)) mauSet.add(s.user_id);
+    });
+    const yr = cur.getFullYear() !== 2026 ? ` '${String(cur.getFullYear()).slice(2)}` : '';
+    monthBuckets.push({
+      label: `${MONTH_NAMES[cur.getMonth()]}${yr}`,
+      mau: mauSet.size,
+      registered: countRegisteredBy(filteredUsers, bEnd),
+      month: cur.getMonth(),
+      year: cur.getFullYear(),
+    });
+    cur = nm;
+  }
+  const display = monthBuckets.slice(-12);
+  const rateOf = b => (b && b.registered > 0 ? b.mau / b.registered : null);
+  const latestRate = rateOf(display[display.length - 1]);
+  const prevRate = rateOf(display[display.length - 2]);
+
+  document.getElementById('mau-hero').textContent = fmtPct(latestRate, 1);
+  let mauSubLine = 'Most recent selected month : —';
+  if (display.length) {
+    const b = display[display.length - 1];
+    const yrSub = b.year !== 2026 ? ` '${String(b.year).slice(2)}` : '';
+    mauSubLine = `${MONTH_NAMES[b.month]}${yrSub}: ${b.mau} of ${b.registered} registered users`;
+  }
+  document.getElementById('mau-sub').textContent = mauSubLine;
+  setMoMDelta('mau-delta', latestRate, prevRate, v => fmtPct(v, 1));
+
+  const ctx = document.getElementById('mau-bar').getContext('2d');
+  if (instMauBar) instMauBar.destroy();
+  instMauBar = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: display.map(d => d.label),
+      datasets: [{
+        data: display.map(d => rateOf(d) || 0),
+        backgroundColor: display.map((_, i, a) => {
+          const t = a.length > 1 ? i / (a.length - 1) : 1;
+          return `rgba(37,99,235,${(0.3 + t * 0.7).toFixed(2)})`;
+        }),
+        borderRadius: 3,
+        borderSkipped: false,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 2, right: 0, bottom: 0, left: 0 } },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: item => {
+              const bucket = display[item.dataIndex];
+              return ` ${fmtPct(rateOf(bucket), 1)} (${bucket.mau} of ${bucket.registered} registered)`;
+            },
+          },
+          bodyFont: { family: 'Roboto, sans-serif', size: 14 }, padding: 8,
+        },
+      },
+      scales: {
+        x: { grid: { display: false }, border: { display: false },
+             ticks: { font: { size: 12, family: 'Roboto, sans-serif' }, color: '#374151',
+                      maxRotation: 40, minRotation: 0, padding: 2 } },
+        y: {
+          display: false,
+          min: 0,
+          max: Math.max(...display.map(d => rateOf(d) || 0), 0.01) * 1.08,
+        },
+      },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+}
+
+function renderCohortRetention() {
+  const { cohorts, avgs } = computeCohortRetention();
+
+  function cellBg(rate) {
+    const alpha = 0.12 + rate * 0.88;
+    return `rgba(37,99,235,${alpha.toFixed(2)})`;
+  }
+
+  function cellHTML(rate, cohortYear, cohortMonth, offset, isAvg) {
+    if (rate === null) {
+      const ty = cohortMonth + offset > 12 ? cohortYear + 1 : cohortYear;
+      const tm = ((cohortMonth + offset - 1) % 12) + 1;
+      return `<div class="cohort-cell cohort-cell-pending" title="${MONTH_NAMES[tm-1]} ${ty} — outside dataset">—</div>`;
+    }
+    const bg = cellBg(rate);
+    const textColor = rate >= 0.38 ? '#ffffff' : '#1e3a8a';
+    const fw = isAvg ? '700' : '600';
+    return `<div class="cohort-cell" style="background:${bg};color:${textColor};font-weight:${fw};"
+                 title="${Math.round(rate*100)}% of cohort active">${Math.round(rate*100)}%</div>`;
+  }
+
+  function buildRow(c, isAvg) {
+    const labelCell = isAvg
+      ? `<td><div class="cohort-row-label cohort-row-label--avg">Weighted avg</div></td>`
+      : `<td><div class="cohort-row-label">${c.label}<div class="cohort-row-sub">${c.n} users</div></div></td>`;
+    const cells = c.rates.map((rate, offset) =>
+      `<td>${cellHTML(rate, c.year, c.month, offset, isAvg)}</td>`
+    ).join('');
+    return `<tr class="${isAvg?'cohort-avg-row':'cohort-data-row'}">${labelCell}${cells}</tr>`;
+  }
+
+  const headerCells = ['Month 0','Month +1','Month +2']
+    .map(l => `<th><div class="cohort-th-main">${l}</div></th>`).join('');
+  const avgRow  = buildRow({ label:'', n:0, year:0, month:1, rates: avgs }, true);
+  const sepRow  = `<tr class="cohort-sep-row"><td colspan="4"><div class="cohort-sep"></div></td></tr>`;
+  const cohortRows = cohorts.map(c => buildRow(c, false)).join('');
+
+  document.getElementById('cohort-retention-table').innerHTML = `
+    <table class="cohort-table">
+      <colgroup>
+        <col class="cohort-col-label">
+        <col class="cohort-col-data"><col class="cohort-col-data"><col class="cohort-col-data">
+      </colgroup>
+      <thead><tr><th></th>${headerCells}</tr></thead>
+      <tbody>${avgRow}${sepRow}${cohortRows}</tbody>
+    </table>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 3 RENDERER — Financial Performance
+═══════════════════════════════════════════════════════════════════════ */
+function renderFinancialPerformance(filteredSessions, filteredUsers) {
+  const { start, end } = getDateRange();
+  const buckets = buildPeriodBuckets(start, end);
+  const filteredUserIds = new Set(filteredUsers.map(u => u.user_id));
+
+  const gmvTotal = computeGMV(filteredSessions);
+  const atvTotal = computeATV(filteredSessions);
+  const revTotal = computeRevenue(filteredSessions);
+  document.getElementById('gmv-hero').textContent = fmtEur(gmvTotal, 0);
+  document.getElementById('atv-hero').textContent = fmtEur(atvTotal, 2);
+  document.getElementById('rev-hero').textContent = fmtEurAbbrev(revTotal);
+
+  /* Badges: latest month vs the month before. The big numbers cover the whole range. */
+  const months = getLatestTwoMonths();
+  const inMonth = (from, to) => months
+    ? filteredSessions.filter(s => inRange(parseDate(s.started_at), from, to)) : [];
+  const curMonth  = inMonth(months?.curStart, months?.end);
+  const prevMonth = inMonth(months?.prevStart, months?.curStart);
+  const atvOf  = sessions => (completedSends(sessions).length ? computeATV(sessions) : null);
+  const arpuOf = (sessions, monthEnd) => {
+    const registered = countRegisteredBy(filteredUsers, monthEnd);
+    return registered > 0 ? computeARPU(computeRevenue(sessions), registered) : null;
+  };
+  setMoMDelta('gmv-delta',  computeGMV(curMonth),     computeGMV(prevMonth),     v => fmtEur(v, 0));
+  setMoMDelta('atv-delta',  atvOf(curMonth),          atvOf(prevMonth),          v => fmtEur(v, 2));
+  setMoMDelta('rev-delta',  computeRevenue(curMonth), computeRevenue(prevMonth), v => fmtEur(v, 0));
+  setMoMDelta('arpu-delta', arpuOf(curMonth, months?.end), arpuOf(prevMonth, months?.curStart), v => fmtEur(v, 2));
+
+  /* Sparkline data */
+  const gmvAtvData = buildGMVSparklinesFromBuckets(filteredSessions, buckets);
+  const balanceData = buildBalanceSparklinesFromBuckets(filteredUserIds, filteredSessions, buckets);
+
+  /* ARPU sparkline data: revenue / users registered by the end of each bucket */
+  const arpuData = buckets.map((b, i) => {
+    const registered = countRegisteredBy(filteredUsers, b.end);
+    return registered > 0 ? computeARPU(gmvAtvData[i].rev, registered) : null;
+  });
+
+  /* Latest balance and ARPU values */
+  const monthSums = buildMonthlyBalanceSums(filteredUserIds);
+  const toDate = ymToDate(state.toYM);
+  const latestTotal = getBalanceAtDate(monthSums, toDate);
+
+  const prevTotal = months ? getBalanceAtDate(monthSums, months.prevStart) : null;
+
+  document.getElementById('bal-total-hero').textContent = fmtEur(latestTotal, 0);
+  document.getElementById('bal-total-sub').textContent  =
+    `As of ${MONTH_NAMES[toDate.getMonth()]} ${toDate.getFullYear()} · ${filteredUsers.length} filtered users`;
+  setMoMDelta('bal-total-delta', latestTotal, prevTotal, v => fmtEur(v, 0));
+
+  /* ARPU hero: every month counts all users registered by the end of that month */
+  let userMonths = 0;
+  let mCur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (mCur < end) {
+    const nm = new Date(mCur.getFullYear(), mCur.getMonth() + 1, 1);
+    userMonths += countRegisteredBy(filteredUsers, nm < end ? nm : end);
+    mCur = nm;
+  }
+  document.getElementById('arpu-hero').textContent = fmtEur(computeARPU(revTotal, userMonths), 2);
+  document.getElementById('arpu-sub').textContent = `Revenue ÷ registered users · ${userMonths} cumulative user-months`;
+
+  /* Draw sparklines */
+  function makeSparkline(id, data, color) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const ctx = el.getContext('2d');
+    return new Chart(ctx, {
+      type: 'line',
+      data: { labels: buckets.map(b=>b.label), datasets: [{ data, borderColor: color, borderWidth: 2,
+        tension: 0.35, fill: true, backgroundColor: color+'18', pointRadius: 0, spanGaps: true }] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } },
+        scales: { x: { display: false }, y: { display: false } },
+        animation: { duration: 400, easing: 'easeOutQuart' },
+      },
+    });
+  }
+
+  if (instGmv)       instGmv.destroy();
+  if (instAtv)       instAtv.destroy();
+  if (instRevSpark)  instRevSpark.destroy();
+  if (instArpuSpark) instArpuSpark.destroy();
+  if (instBalTotal)  instBalTotal.destroy();
+
+  instGmv       = makeSparkline('gmv-spark',       gmvAtvData.map(d=>d.gmv),   '#2563EB');
+  instAtv       = makeSparkline('atv-spark',       gmvAtvData.map(d=>d.atv),   '#6878F5');
+  instRevSpark  = makeSparkline('rev-spark',       gmvAtvData.map(d=>d.rev),   '#9B6BF8');
+  instArpuSpark = makeSparkline('arpu-spark',      arpuData,                    '#06B6D4');
+  instBalTotal  = makeSparkline('bal-total-spark', balanceData.map(d=>d.total), '#2563EB');
+
+  renderSparklineAxis('gmv-spark-axis',       buckets);
+  renderSparklineAxis('atv-spark-axis',       buckets);
+  renderSparklineAxis('rev-spark-axis',       buckets);
+  renderSparklineAxis('arpu-spark-axis',      buckets);
+  renderSparklineAxis('bal-total-spark-axis', buckets);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 4 RENDERER — Unit Economics (stub)
+═══════════════════════════════════════════════════════════════════════ */
+function renderUnitEconomics(filteredSessions, filteredUsers) {
+  const { start, end } = getDateRange();
+  const filteredUserIds = new Set(filteredUsers.map(u => u.user_id));
+
+  const totalRev = computeRevenue(filteredSessions);
+  let sumMAU = 0;
+  let mCur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (mCur < end) {
+    const nm = new Date(mCur.getFullYear(), mCur.getMonth() + 1, 1);
+    const bEnd = new Date(Math.min(nm.getTime(), end.getTime()));
+    const mauSet = new Set();
+    filteredSessions.forEach(s => {
+      const d = parseDate(s.started_at);
+      if (inRange(d, mCur, bEnd)) mauSet.add(s.user_id);
+    });
+    sumMAU += mauSet.size;
+    mCur = nm;
+  }
+
+  const rpau = computeRevenuePerActiveUser(totalRev, sumMAU);
+  const rangeChurnRates = computeMonthlyChurnRates(state.sessions, filteredUserIds);
+  const { start: rs, end: re } = getDateRange();
+  const inRangeChurn = rangeChurnRates.filter(c => {
+    const d = ymToDate(c.ym);
+    return d >= rs && d < re;
+  });
+  const avgChurn = inRangeChurn.length
+    ? inRangeChurn.reduce((s, c) => s + c.churned, 0) / inRangeChurn.reduce((s, c) => s + c.base, 0)
+    : null;
+
+  const cacEur = computeCohortCAC(filteredUsers, start, end);
+  const gmM = computeGrossMarginMetrics(filteredSessions);
+  const ltv = (rpau > 0 && avgChurn) ? computeLTV(rpau, gmM.pct, avgChurn) : 0;
+  const ltvCacRatio = (ltv > 0 && cacEur && cacEur > 0) ? (ltv / cacEur) : 0;
+  const completedCount = completedSends(filteredSessions).length;
+  const avgFeePerTxn = completedCount > 0 ? totalRev / completedCount : BULPAY_FEE_EUR;
+
+  document.getElementById('ltv-hero').textContent = fmtEur(ltv, 2);
+  document.getElementById('ltv-sub').textContent = avgChurn
+    ? `After costs · avg lifespan: ${Math.min(1/avgChurn, 60).toFixed(1)} months`
+    : 'Insufficient churn data';
+  if (ltv > 0 && ltvCacRatio > 0) {
+    const ltvCls = ltvCacRatio >= 3 ? 'delta-up' : ltvCacRatio >= 1.5 ? 'delta-warn' : 'delta-down';
+    const ltvLbl = ltvCacRatio >= 3 ? 'Above benchmark' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
+    document.getElementById('ltv-delta').innerHTML = `<span class="delta ${ltvCls}">${ltvLbl}</span>`;
+  } else {
+    document.getElementById('ltv-delta').innerHTML = '';
+  }
+
+  document.getElementById('cac-hero').textContent = (cacEur !== null && cacEur > 0)
+    ? fmtEur(cacEur, 2)
+    : '—';
+  const cacSubEl = document.getElementById('cac-sub');
+  const ratioEl = document.getElementById('cac-ratio');
+  if (ltvCacRatio > 0) {
+    cacSubEl.textContent = `LTV:CAC ratio: ${ltvCacRatio.toFixed(1)}:1`;
+    const cls = ltvCacRatio >= 3 ? 'delta-up' : ltvCacRatio >= 1.5 ? 'delta-warn' : 'delta-down';
+    const badgeLbl = ltvCacRatio >= 3 ? 'Above benchmark' : ltvCacRatio >= 1.5 ? 'Below benchmark' : 'At risk';
+    ratioEl.innerHTML = `<span class="delta ${cls}">${badgeLbl}</span>`;
+  } else {
+    cacSubEl.textContent = 'LTV:CAC ratio: —';
+    ratioEl.innerHTML = '';
+  }
+
+  document.getElementById('rpau-hero').textContent = fmtEur(rpau, 2);
+  document.getElementById('rpau-sub').textContent = `Monthly average · ${sumMAU > 0 ? (completedCount / sumMAU).toFixed(1) : '0'} txns avg/user`;
+  if (rpau > 0) {
+    const rpauCls = rpau >= avgFeePerTxn * 3 ? 'delta-up' : rpau >= avgFeePerTxn ? 'delta-warn' : 'delta-down';
+    const rpauLbl = rpau >= avgFeePerTxn * 3 ? 'Strong' : rpau >= avgFeePerTxn ? 'Moderate' : 'Low engagement';
+    document.getElementById('rpau-delta').innerHTML = `<span class="delta ${rpauCls}">${rpauLbl}</span>`;
+  } else {
+    document.getElementById('rpau-delta').innerHTML = '';
+  }
+  const gmBadge = document.getElementById('gm-badge');
+  if (gmM.avgFee === 0) {   /* e.g. P2P only: free for users, so there is no margin to show */
+    document.getElementById('gm-hero').textContent = '—';
+    document.getElementById('gm-sub').textContent = `Free for users · €${gmM.avgCost.toFixed(2)} avg cost`;
+    gmBadge.innerHTML = '';
+    return;
+  }
+  document.getElementById('gm-hero').textContent = fmtPct(gmM.pct, 1);
+  document.getElementById('gm-sub').textContent =
+    `€${gmM.avgFee.toFixed(2)} avg fee − €${gmM.avgCost.toFixed(2)} avg cost${state.paymentType === 'all' ? ' · all\u00a0payment\u00a0types' : ''}`;
+  const gmCls = gmM.pct >= 0.82 ? 'delta-up' : gmM.pct >= 0.70 ? 'delta-warn' : 'delta-down';
+  const gmLbl = gmM.pct >= 0.82 ? 'Healthy' : gmM.pct >= 0.70 ? 'Fair' : 'Tight';
+  gmBadge.innerHTML = `<span class="delta ${gmCls}">${gmLbl}</span>`;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 5 RENDERER — Growth & Acquisition (stub)
+═══════════════════════════════════════════════════════════════════════ */
+function renderGrowthAcquisition(filteredSessions, filteredUsers, filteredOps) {
+  /* Registration Funnel SVG */
+  const funnelData = computeRegistrationFunnel(filteredOps, filteredUsers, state.sessions);
+  drawRegistrationFunnel(funnelData);
+
+  /* New User Registrations */
+  const { start, end } = getDateRange();
+  const periodUsers = filterUsersByRegistrationRange(filteredUsers, start, end);
+  document.getElementById('reg-hero').textContent = periodUsers.length.toLocaleString();
+  document.getElementById('reg-sub').textContent = `${MONTH_NAMES[start.getMonth()]} ${start.getFullYear()} – ${MONTH_NAMES[end.getMonth()-1 < 0 ? 11 : end.getMonth()-1]} ${end.getMonth()===0?end.getFullYear()-1:end.getFullYear()}`;
+
+  const regBuckets = buildBucketedRegistrations(filteredUsers, start, end);
+  const bd = state.periodBreakdown;
+  const deltaWord = PERIOD_DELTA_WORD[bd] || 'MoM';
+  const regDeltaEl = document.getElementById('reg-delta');
+  const regMomNote = document.getElementById('reg-mom-note');
+  if (regBuckets.length >= 2) {
+    const lastB = regBuckets[regBuckets.length - 1];
+    const prevB = regBuckets[regBuckets.length - 2];
+    const lastLbl = regChartAxisLabel(lastB);
+    const prevLbl = regChartAxisLabel(prevB);
+    if (prevB.count > 0) {
+      regDeltaEl.innerHTML = deltaBadge(lastB.count, prevB.count, true);
+    } else if (lastB.count === 0) {
+      regDeltaEl.innerHTML = '<span class="delta delta-flat">— 0%</span>';
+    } else {
+      regDeltaEl.innerHTML = '<span class="delta delta-up">▲ from 0</span>';
+    }
+    regDeltaEl.innerHTML = withDeltaTip(regDeltaEl.innerHTML,
+      `${deltaWord} · ${lastLbl} vs ${prevLbl} (${lastB.count.toLocaleString()} vs ${prevB.count.toLocaleString()})`);
+    regMomNote.textContent = '';
+  } else {
+    regDeltaEl.innerHTML = '<span class="delta delta-flat">—</span>';
+    regMomNote.textContent = regBuckets.length === 0
+      ? ''
+      : `Select a wider range or switch period breakdown — need at least two ${bd === 'week' ? 'weeks' : bd === 'quarter' ? 'quarters' : 'months'} to show ${deltaWord}.`;
+  }
+
+  const trendCtx = document.getElementById('reg-trend-canvas');
+  if (trendCtx) {
+    if (instRegTrend) instRegTrend.destroy();
+    instRegTrend = null;
+    if (regBuckets.length) {
+    const regCounts = regBuckets.map(g => g.count);
+    const yAxisMax = countBarAxisMax(regCounts, 10, 20);
+    const n = regBuckets.length;
+    const manyWeeks = bd === 'week' && n > 10;
+    const tickCap = bd === 'week' ? 20 : bd === 'quarter' ? 10 : 14;
+    instRegTrend = new Chart(trendCtx.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: regBuckets.map(regChartAxisLabel),
+        datasets: [{
+          data: regCounts,
+          backgroundColor: 'rgba(37,99,235,0.65)',
+          borderRadius: 3, borderSkipped: false,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 6, left: 0, right: 4, bottom: 2 } },
+        interaction: { mode: 'index', intersect: false },
+        datasets: { bar: { barPercentage: 0.92, categoryPercentage: 0.75 } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              title: items => {
+                const i = items[0].dataIndex;
+                const b = regBuckets[i];
+                const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                const endInclusive = new Date(b.end.getTime() - 86400000);
+                return `${fmt(b.start)} – ${fmt(endInclusive)}`;
+              },
+              label: i => ` ${i.raw} users`,
+            },
+            bodyFont: { family: 'Roboto, sans-serif', size: 14 },
+            padding: 8,
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            border: { display: false },
+            ticks: {
+              font: { size: bd === 'quarter' ? 11 : 10, family: 'Roboto, sans-serif' },
+              color: '#374151',
+              maxRotation: manyWeeks ? 50 : bd === 'quarter' ? 0 : 0,
+              minRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: tickCap,
+            },
+          },
+          y: {
+            display: true,
+            beginAtZero: true,
+            max: yAxisMax,
+            grace: '0%',
+            grid: { color: 'rgba(0,0,0,0.06)', drawBorder: false },
+            border: { display: false },
+            ticks: {
+              font: { size: 10, family: 'Roboto, sans-serif' },
+              color: '#6B7280',
+              maxTicksLimit: 5,
+              precision: 0,
+            },
+          },
+        },
+        animation: { duration: 400, easing: 'easeOutQuart' },
+      },
+    });
+    }
+  }
+
+  /* Activation rate by channel — horizontal bars (cohort = new registrations in range) */
+  const actByChRows = computeActivationRateByChannel(periodUsers, state.sessions);
+  const activationCohortEl = document.getElementById('activation-channel-cohort');
+  const activationWrap = document.getElementById('activation-channel-chart-wrap');
+  const activationCtx = document.getElementById('activation-channel-canvas');
+  const activationEmptyEl = document.getElementById('activation-channel-empty');
+  if (activationCohortEl) {
+    activationCohortEl.textContent = periodUsers.length
+      ? `n = ${periodUsers.length.toLocaleString()}`
+      : 'n = 0';
+  }
+  if (activationCtx && activationWrap) {
+    if (instActivationByChannel) instActivationByChannel.destroy();
+    instActivationByChannel = null;
+    const hasData = actByChRows.length > 0 && periodUsers.length > 0;
+    activationWrap.classList.toggle('is-empty', !hasData);
+    if (activationEmptyEl) activationEmptyEl.hidden = hasData;
+    activationCtx.style.display = hasData ? 'block' : 'none';
+    const barPitch = 38;
+    activationWrap.style.height = '';
+    activationWrap.style.minHeight = hasData ? `${Math.max(168, actByChRows.length * barPitch + 28)}px` : '';
+    if (hasData) {
+      const channelColors = {
+        referral: '#1D4ED8',
+        organic: '#059669',
+        community: '#7C3AED',
+        media: '#0891B2',
+        unknown: '#64748B',
+      };
+      instActivationByChannel = new Chart(activationCtx.getContext('2d'), {
+        type: 'bar',
+        plugins: [{
+          id: 'activationBarEndPct',
+          afterDatasetsDraw(chart) {
+            const meta = chart.getDatasetMeta(0);
+            if (!meta?.data?.length) return;
+            const { ctx } = chart;
+            ctx.save();
+            ctx.font = '600 11px Roboto, sans-serif';
+            ctx.fillStyle = '#6B7280';
+            actByChRows.forEach((row, i) => {
+              const el = meta.data[i];
+              if (!el) return;
+              const { x, y, base } = el.getProps(['x', 'y', 'base'], true);
+              const endX = typeof base === 'number' ? Math.max(x, base) : x;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(fmtPct(row.rate, 0), endX + 5, y);
+            });
+            ctx.restore();
+          },
+        }],
+        data: {
+          labels: actByChRows.map(r => r.label),
+          datasets: [{
+            data: actByChRows.map(r => r.rate * 100),
+            backgroundColor: actByChRows.map(r => channelColors[r.key] || '#6366F1'),
+            borderRadius: 6,
+            borderSkipped: false,
+            barPercentage: 0.68,
+            categoryPercentage: 0.9,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 2, right: 44, bottom: 4, left: 0 } },
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => {
+                  const row = actByChRows[ctx.dataIndex];
+                  return ` ${fmtPct(row.rate, 1)} (${row.activated.toLocaleString()} / ${row.n.toLocaleString()} in channel)`;
+                },
+              },
+              bodyFont: { family: 'Roboto, sans-serif', size: 14 },
+              padding: 8,
+            },
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: 'rgba(0,0,0,0.045)', drawBorder: false, tickLength: 0 },
+              border: { display: false },
+              ticks: {
+                font: { size: 10, family: 'Roboto, sans-serif' },
+                color: '#9CA3AF',
+                stepSize: 50,
+                maxTicksLimit: 5,
+                callback: v => `${v}%`,
+              },
+            },
+            y: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                font: { size: 11, family: 'Roboto, sans-serif', weight: '500' },
+                color: '#4B5563',
+                autoSkip: false,
+              },
+            },
+          },
+          animation: { duration: 400, easing: 'easeOutQuart' },
+        },
+      });
+    }
+  }
+
+  /* Channel Split — stacked bars by period (week / month / quarter); registrations only */
+  const channelAgg = buildBucketedChannelSplit(filteredUsers, start, end);
+  const totalRegsInRange = channelAgg.totals.reduce((a, t) => a + t, 0);
+  const channelWrap = document.getElementById('channel-split-chart-wrap');
+  const channelTotalEl = document.getElementById('channel-split-total');
+  if (channelTotalEl) {
+    channelTotalEl.textContent = totalRegsInRange ? totalRegsInRange.toLocaleString() : '0';
+  }
+  const channelCtx = document.getElementById('channel-split-canvas');
+  const channelEmptyEl = document.getElementById('channel-split-empty');
+  const channelLegendEl = document.getElementById('channel-split-legend');
+  if (channelCtx && channelWrap) {
+    if (instChannelSplit) instChannelSplit.destroy();
+    instChannelSplit = null;
+    const hasRegs = totalRegsInRange > 0 && channelAgg.channelKeys.length > 0 && channelAgg.buckets.length > 0;
+    channelWrap.classList.toggle('is-empty', !hasRegs);
+    if (channelEmptyEl) {
+      channelEmptyEl.textContent = 'No registrations in the selected range for the current filters.';
+      channelEmptyEl.hidden = hasRegs;
+    }
+    channelCtx.style.display = hasRegs ? 'block' : 'none';
+    if (channelLegendEl) {
+      channelLegendEl.innerHTML = '';
+      channelLegendEl.hidden = !hasRegs;
+    }
+    if (hasRegs) {
+      const channelColors = {
+        referral: '#1D4ED8',
+        organic: '#059669',
+        community: '#7C3AED',
+        media: '#0891B2',
+        unknown: '#64748B',
+      };
+      if (channelLegendEl) {
+        channelLegendEl.innerHTML = channelAgg.channelKeys.map(k => {
+          const c = channelColors[k] || '#6366F1';
+          const lab = formatAcquisitionChannelLabel(k);
+          return `<span class="channel-split-legend-item"><span class="channel-split-legend-dot" style="background:${c}"></span>${lab}</span>`;
+        }).join('');
+      }
+      const labels = channelAgg.buckets.map(b => regChartAxisLabel(b));
+      const perBarTotals = channelAgg.totals;
+      const yAxisMax = countBarAxisMax(perBarTotals, 10, 10);
+      const n = channelAgg.buckets.length;
+      const manyWeeks = bd === 'week' && n > 10;
+      const tickCap = bd === 'week' ? 20 : bd === 'quarter' ? 10 : 14;
+      instChannelSplit = new Chart(channelCtx.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: channelAgg.channelKeys.map(k => ({
+            label: formatAcquisitionChannelLabel(k),
+            data: channelAgg.splits.map(s => s[k] || 0),
+            backgroundColor: channelColors[k] || '#6366F1',
+            borderRadius: 0,
+            borderSkipped: false,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 6, left: 0, right: 4, bottom: 2 } },
+          interaction: { mode: 'index', intersect: false },
+          datasets: { bar: { barPercentage: 0.92, categoryPercentage: 0.75 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title(items) {
+                  const i = items[0].dataIndex;
+                  const b = channelAgg.buckets[i];
+                  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                  const endInclusive = new Date(b.end.getTime() - 86400000);
+                  return `${fmt(b.start)} – ${fmt(endInclusive)}`;
+                },
+                label(ctx) {
+                  const val = ctx.raw;
+                  const i = ctx.dataIndex;
+                  const tot = perBarTotals[i] || 0;
+                  const pct = tot > 0 ? ((val / tot) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.dataset.label}: ${Number(val).toLocaleString()} (${pct}% of this period)`;
+                },
+              },
+              bodyFont: { family: 'Roboto, sans-serif', size: 14 },
+              padding: 10,
+              backgroundColor: 'rgba(17,24,39,0.92)',
+              cornerRadius: 8,
+            },
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              border: { display: false },
+              ticks: {
+                font: { size: bd === 'quarter' ? 11 : 10, family: 'Roboto, sans-serif' },
+                color: '#374151',
+                maxRotation: manyWeeks ? 50 : 0,
+                minRotation: 0,
+                autoSkip: true,
+                maxTicksLimit: tickCap,
+              },
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              max: yAxisMax,
+              grace: '0%',
+              grid: { color: 'rgba(0,0,0,0.06)', drawBorder: false },
+              border: { display: false },
+              ticks: {
+                font: { size: 10, family: 'Roboto, sans-serif' },
+                color: '#6B7280',
+                maxTicksLimit: 5,
+                precision: 0,
+                callback: value => Math.round(Number(value)).toLocaleString(),
+              },
+            },
+          },
+          animation: { duration: 480, easing: 'easeOutQuart' },
+        },
+      });
+    }
+  }
+}
+
+/* Shared funnel geometry (Growth + Send Payment): capped MAX_W, linear mapping of count/max onto a
+   *visual* band so the bottom never collapses to a unreadable sliver. Raw rates in the labels stay exact;
+   width uses span [VISUAL_MIN, 1] × MAX_W (same idea as the old MIN_W offset: 50% count ≈ ~2/3 width,
+   not half). */
+const FUNNEL_VISUAL_WIDTH_MIN = 0.35;
+
+function funnelBandWidth(count, maxCount, maxPx) {
+  const mc = maxCount > 0 ? maxCount : 1;
+  const r = Math.min(1, Math.max(0, count / mc));
+  const span = FUNNEL_VISUAL_WIDTH_MIN + (1 - FUNNEL_VISUAL_WIDTH_MIN) * r;
+  return maxPx * span;
+}
+
+function drawConversionFunnelIntoSvg(svg, rows, getLabel) {
+  if (!svg) return;
+  if (!rows.length) {
+    svg.innerHTML = '';
+    return;
+  }
+  const svgW = svg.parentElement.clientWidth || 380;
+  const STEP_H = 46, GAP = 5;
+  const MAX_W = Math.min(svgW - 40, 380);
+  const cx = svgW / 2;
+  const totalH = rows.length * (STEP_H + GAP) + 10;
+  svg.setAttribute('viewBox', `0 0 ${svgW} ${totalH}`);
+  svg.setAttribute('height', totalH);
+  const maxCount = rows[0] ? (rows[0].count || 1) : 1;
+  let inner = '';
+  rows.forEach((row, i) => {
+    const y1 = i * (STEP_H + GAP), y2 = y1 + STEP_H;
+    const topW = funnelBandWidth(row.count, maxCount, MAX_W);
+    const nxtCnt = rows[i + 1] ? rows[i + 1].count : row.count * 0.97;
+    const botW = funnelBandWidth(nxtCnt, maxCount, MAX_W);
+    const x1 = cx - topW / 2, x2 = cx + topW / 2, x3 = cx + botW / 2, x4 = cx - botW / 2;
+    const opacity = 0.52 + i * 0.07;
+    const fill = `rgba(37,99,235,${opacity.toFixed(2)})`;
+    const stepPct = i === 0 ? '100.0%' : ((row.count / maxCount) * 100).toFixed(1) + '%';
+    const title = getLabel(row, i);
+    inner += `<polygon points="${x1},${y1} ${x2},${y1} ${x3},${y2} ${x4},${y2}" fill="${fill}"/>
+      <text x="${cx}" y="${y1 + STEP_H / 2 - 7}" text-anchor="middle" font-size="13.5" font-weight="500" fill="rgba(255,255,255,0.95)" font-family="Roboto,sans-serif" style="pointer-events:none;">${title}</text>
+      <text x="${cx}" y="${y1 + STEP_H / 2 + 8}" text-anchor="middle" font-size="14" fill="rgba(255,255,255,0.88)" font-family="Roboto,sans-serif" style="pointer-events:none;">${row.count.toLocaleString()} · ${stepPct}</text>`;
+  });
+  svg.innerHTML = inner;
+}
+
+function drawRegistrationFunnel(funnelData) {
+  const svg = document.getElementById('reg-funnel-svg');
+  document.getElementById('reg-funnel-note').hidden = state.deviceOS === 'all' && state.ageCohort === 'all';
+  drawConversionFunnelIntoSvg(svg, funnelData, row => row.step);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 6 RENDERER — User Behaviour & Card Ecosystem
+═══════════════════════════════════════════════════════════════════════ */
+function renderUserBehaviour(filteredSessions, filteredUsers) {
+  drawHeatmap(computeHeatmap(filteredSessions));
+
+  const { labels: fLbls, bins: fBins } = computePaymentFreqDist(filteredSessions);
+  const freqCtx = document.getElementById('freq-dist-bar').getContext('2d');
+  if (instFreqDist) instFreqDist.destroy();
+  instFreqDist = new Chart(freqCtx, {
+    type: 'bar',
+    data: { labels: fLbls, datasets: [{ label:'Users', data: fBins, backgroundColor:'#2563EB', borderRadius:5, borderSkipped:false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:i=>` ${i.raw} users`}, bodyFont:{family:'Roboto, sans-serif',size:14}, padding:8} },
+      scales: {
+        x: { grid:{display:false}, border:{display:false}, ticks:{font:{size:13,family:'Roboto, sans-serif'},color:'#4B5563'} },
+        y: {
+          min: 0,
+          max: countBarAxisMax(fBins),
+          grid:{color:'rgba(0,0,0,0.05)'}, border:{display:false},
+          ticks:{
+            font:{size:13,family:'Roboto, sans-serif'}, color:'#4B5563',
+            stepSize: 50, precision: 0,
+          },
+        },
+      },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+
+  const { labels: ttfpLbls, bins: ttfpBins } = computeTimeToFirstPayment(filteredUsers, state.sessions);
+  const latePayers  = ttfpBins[4] + ttfpBins[5];
+  const totalPayers = ttfpBins.reduce((a,b)=>a+b,0);
+  const latePct     = totalPayers > 0 ? Math.round((latePayers/totalPayers)*100) : 0;
+  const noteEl = document.getElementById('ttfp-note');
+  if (noteEl) noteEl.textContent = totalPayers > 0
+    ? `${latePct}% of simulated paying users take more than 14 days`
+    : 'No paying users in filtered set';
+
+  const ttfpCtx = document.getElementById('ttfp-bar').getContext('2d');
+  if (instTtfp) instTtfp.destroy();
+  instTtfp = new Chart(ttfpCtx, {
+    type: 'bar',
+    data: { labels: ttfpLbls, datasets: [{ label:'Users', data: ttfpBins, backgroundColor:'#2563EB', borderRadius:5, borderSkipped:false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:i=>` ${i.raw} users`}, bodyFont:{family:'Roboto, sans-serif',size:14}, padding:8} },
+      scales: {
+        x: { grid:{display:false}, border:{display:false}, ticks:{font:{size:12,family:'Roboto, sans-serif'},color:'#4B5563'} },
+        y: {
+          min: 0,
+          max: countBarAxisMax(ttfpBins),
+          grid:{color:'rgba(0,0,0,0.05)'}, border:{display:false},
+          ticks:{
+            font:{size:13,family:'Roboto, sans-serif'}, color:'#4B5563',
+            stepSize: 50, precision: 0,
+          },
+        },
+      },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+}
+
+function renderCardEcosystem(filteredSessions, filteredUsers) {
+  const cardDist = computeCardsPerUser(filteredUsers);
+  const cpuCtx   = document.getElementById('cards-per-user-bar').getContext('2d');
+  const totalCpu = filteredUsers.length;
+  const c1 = cardDist[0], c2 = cardDist[1], c3 = cardDist[2], c4 = cardDist[3];
+  const sum234 = c2 + c3 + c4;
+  /* Share of the filter: 1-card = c1/total. Users with 2–4 cards split (sum234/total) of the
+     filter proportionally → (ci/sum234)*(sum234/total) = ci/total for each 2–4 bucket. */
+  function cpuPctOfFilter(i) {
+    if (totalCpu <= 0) return null;
+    if (i === 0) return c1 / totalCpu;
+    if (sum234 <= 0) return 0;
+    return (cardDist[i] / sum234) * (sum234 / totalCpu);
+  }
+  document.getElementById('cards-per-user-sub').textContent =
+    `Distribution across ${totalCpu} filtered registered users`;
+  if (instCardsPerUser) instCardsPerUser.destroy();
+  instCardsPerUser = new Chart(cpuCtx, {
+    type: 'bar',
+    data: {
+      labels: ['1 card','2 cards','3 cards','4 cards'],
+      datasets: [{
+        data: cardDist,
+        backgroundColor: ['rgba(37,99,235,0.40)','rgba(37,99,235,0.60)','rgba(37,99,235,0.80)','#2563EB'],
+        borderRadius: 5, borderSkipped: false,
+      }],
+    },
+    plugins: [{
+      id: 'cpuValueLabels',
+      afterDraw(chart) {
+        const { ctx: c, data } = chart;
+        chart.getDatasetMeta(0).data.forEach((bar, i) => {
+          c.save();
+          c.font = '500 14px Roboto, sans-serif'; c.fillStyle = '#374151';
+          c.textAlign = 'left'; c.textBaseline = 'middle';
+          const ratio = cpuPctOfFilter(i);
+          const label = ratio == null ? '—' : fmtPct(ratio, 1);
+          c.fillText(label, bar.x+6, bar.y);
+          c.restore();
+        });
+      },
+    }],
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const n = ctx.raw;
+              const k = typeof n === 'number' ? n : parseInt(n, 10);
+              return ` ${k} user${k === 1 ? '' : 's'}`;
+            },
+          },
+          bodyFont: { family: 'Roboto, sans-serif', size: 14 },
+          padding: 8,
+        },
+      },
+      layout: { padding: { right: 78 } },
+      scales: {
+        x: { display: false, min: 0, max: Math.max(...cardDist)+4 },
+        y: { grid:{display:false}, border:{display:false}, ticks:{font:{size:14,family:'Roboto, sans-serif'},color:'#374151'} },
+      },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+
+  /* Bilateral Transaction Rate — headline + trend + growth vs prior period */
+  const bilateralRange = getDateRange();
+  const bilateralBuckets = buildPeriodBuckets(bilateralRange.start, bilateralRange.end);
+  const bilateralSeries = computeBilateralSeriesByBuckets(filteredSessions, bilateralBuckets);
+
+  const bilateralRate = computeBilateralTransactionRate(filteredSessions);
+  document.getElementById('bilateral-hero').textContent = fmtPct(bilateralRate, 1);
+  const p2pSends = filteredSessions.filter(s =>
+    s.core_action_performed === 'send'
+    && parseInt(s.funnel_step_reached) === 6
+    && s.payment_type === 'p2p'
+  );
+  const senderCount = new Set(p2pSends.map(s => s.user_id)).size;
+  document.getElementById('bilateral-sub').textContent = `Of ${senderCount} P2P senders`;
+  {
+    const cls = bilateralRate >= 0.30 ? 'delta-up' : bilateralRate >= 0.15 ? 'delta-warn' : 'delta-down';
+    const lbl = bilateralRate >= 0.30 ? 'Strong network effect' : bilateralRate >= 0.15 ? 'Building' : 'Early stage';
+    document.getElementById('bilateral-delta').innerHTML = `<span class="delta ${cls}">${lbl}</span>`;
+  }
+
+  const bilateralGrowthEl = document.getElementById('bilateral-growth-row');
+  if (bilateralGrowthEl) {
+    const validIdx = bilateralSeries.map((p, i) => (p.rate != null && p.senderCount > 0 ? i : -1)).filter(i => i >= 0);
+    if (validIdx.length < 2) {
+      bilateralGrowthEl.innerHTML =
+        '<p class="bilateral-footer-empty">Widen the date range so at least two periods include P2P senders to see period-over-period change.</p>';
+    } else {
+      const i2 = validIdx[validIdx.length - 1], i1 = validIdx[validIdx.length - 2];
+      const cur = bilateralSeries[i2], prev = bilateralSeries[i1];
+      const dpp = (cur.rate - prev.rate) * 100;
+      const periods = `${PERIOD_DELTA_WORD[state.periodBreakdown]} · ${regChartAxisLabel(bilateralBuckets[i2])} vs ${regChartAxisLabel(bilateralBuckets[i1])}`;
+      let rateInner;
+      if (Math.abs(dpp) < 0.05) {
+        rateInner = '<span class="delta delta-flat">No change</span>';
+      } else {
+        const rateGood = dpp >= 0, cls = rateGood ? 'delta-up' : 'delta-down', arrow = dpp >= 0 ? '▲' : '▼';
+        rateInner = `<span class="delta ${cls}">${arrow} ${dpp >= 0 ? '+' : ''}${dpp.toFixed(1)} pp</span>`;
+      }
+      rateInner = withDeltaTip(rateInner, `${periods} (${fmtPct(cur.rate, 1)} vs ${fmtPct(prev.rate, 1)})`);
+      let senderBlock = '';
+      if (prev.senderCount > 0) {
+        const sb = withDeltaTip(deltaBadge(cur.senderCount, prev.senderCount, true, false),
+          `${periods} (${cur.senderCount.toLocaleString()} vs ${prev.senderCount.toLocaleString()})`);
+        if (sb) {
+          senderBlock = `<div class="bilateral-stat"><span class="bilateral-stat-h">P2P senders</span>${sb}</div>`;
+        }
+      } else if (cur.senderCount > 0) {
+        senderBlock =
+          '<div class="bilateral-stat"><span class="bilateral-stat-h">P2P senders</span><span class="bilateral-footer-empty" style="margin:0;padding:0;font-size:13px;">Prior period had no senders</span></div>';
+      }
+      const sep = senderBlock ? '<div class="bilateral-stat-sep" aria-hidden="true"></div>' : '';
+      bilateralGrowthEl.innerHTML = `
+        <div class="bilateral-footer-inner">
+          <div class="bilateral-stat">
+            <span class="bilateral-stat-h">vs prior period</span>
+            ${rateInner}
+          </div>
+          ${sep}
+          ${senderBlock}
+        </div>`;
+    }
+  }
+
+  const benchLegendEl = document.getElementById('bilateral-benchmark-legend');
+  const bilateralCanvas = document.getElementById('bilateral-spark');
+  if (bilateralCanvas) {
+    if (instBilateralSpark) { instBilateralSpark.destroy(); instBilateralSpark = null; }
+    const pctData = bilateralSeries.map(p => (p.rate == null ? null : p.rate * 100));
+    const hasAny = pctData.some(v => v != null);
+    const axisEl = document.getElementById('bilateral-spark-axis');
+    if (!hasAny || bilateralBuckets.length === 0) {
+      if (axisEl) axisEl.innerHTML = '';
+      if (benchLegendEl) benchLegendEl.style.display = 'none';
+    } else {
+      const validPct = pctData.filter(v => v != null);
+      let yFloor = 0;
+      let yCeil = 100;
+      if (validPct.length) {
+        const vmin = Math.min(...validPct);
+        const vmax = Math.max(...validPct);
+        const span = Math.max(vmax - vmin, 1);
+        const pad = Math.max(1.5, span * 0.18);
+        yFloor = Math.max(0, vmin - pad);
+        yCeil = Math.min(100, vmax + pad);
+      }
+      const showBenchmark = yFloor < 30 && yCeil > 30;
+      const datasets = [
+        {
+          data: pctData,
+          borderColor: '#2563EB',
+          borderWidth: 2.25,
+          tension: 0.35,
+          fill: true,
+          backgroundColor: 'rgba(37,99,235,0.09)',
+          pointRadius: bilateralBuckets.length <= 16 ? 2.5 : 0,
+          pointHoverRadius: 5,
+          pointBackgroundColor: '#fff',
+          pointBorderColor: '#2563EB',
+          pointBorderWidth: 1.5,
+          spanGaps: true,
+        },
+      ];
+      if (showBenchmark) {
+        datasets.push({
+          data: bilateralBuckets.map(() => 30),
+          borderColor: 'rgba(22,163,74,0.5)',
+          borderWidth: 1.5,
+          borderDash: [6, 5],
+          pointRadius: 0,
+          fill: false,
+          tension: 0,
+        });
+      }
+      if (benchLegendEl) benchLegendEl.style.display = showBenchmark ? '' : 'none';
+      const ctx = bilateralCanvas.getContext('2d');
+      instBilateralSpark = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: bilateralBuckets.map(b => b.label),
+          datasets,
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              filter: ti => ti.datasetIndex === 0,
+              callbacks: {
+                label(ctx) {
+                  const p = bilateralSeries[ctx.dataIndex];
+                  if (!p || p.rate == null) return '';
+                  return ` ${(p.rate * 100).toFixed(1)}% bilateral · ${p.senderCount.toLocaleString()} P2P senders`;
+                },
+              },
+              bodyFont: { family: 'Roboto, sans-serif', size: 13 },
+              padding: 10,
+            },
+          },
+          scales: {
+            x: { display: false },
+            y: {
+              display: false,
+              min: yFloor,
+              max: yCeil,
+            },
+          },
+          animation: { duration: 400, easing: 'easeOutQuart' },
+        },
+      });
+      renderSparklineAxis('bilateral-spark-axis', bilateralBuckets);
+    }
+  }
+}
+
+function drawHeatmap(matrix) {
+  const canvas = document.getElementById('heatmap-canvas');
+  if (!canvas) return;
+  const ROWS = 7, COLS = 24;
+  const LABEL_W = 42, HOUR_H = 20;
+  const containerW = canvas.parentElement.clientWidth || 640;
+  const CELL_W = Math.max(Math.floor((containerW - LABEL_W) / COLS), 12);
+  const CELL_H = 22;
+  const W = LABEL_W + CELL_W * COLS, H = CELL_H * ROWS + HOUR_H;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  const STEPS = [
+    'rgba(37,99,235,0.07)','rgba(37,99,235,0.20)','rgba(37,99,235,0.38)',
+    'rgba(37,99,235,0.55)','rgba(37,99,235,0.75)','#1d4ed8',
+  ];
+  const maxVal = Math.max(...matrix.flat(), 1);
+  const heatColor = val => {
+    if (val === 0) return '#F8FAFC';
+    return STEPS[Math.min(Math.ceil((val/maxVal)*STEPS.length)-1, STEPS.length-1)];
+  };
+  matrix.forEach((row, r) => {
+    ctx.font = '500 12px Roboto, sans-serif';
+    ctx.fillStyle = '#4B5563'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText(DAYS_ORDER[r], LABEL_W-5, r*CELL_H+CELL_H/2);
+    row.forEach((val, c) => {
+      const x = LABEL_W+c*CELL_W, y = r*CELL_H;
+      ctx.fillStyle = heatColor(val);
+      ctx.beginPath(); ctx.roundRect(x+1,y+1,CELL_W-2,CELL_H-2,2); ctx.fill();
+      if (val > 0 && CELL_W >= 16) {
+        ctx.fillStyle = (val/maxVal)>0.55?'rgba(255,255,255,0.95)':'rgba(17,24,39,0.7)';
+        ctx.font = '11px Roboto, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(val, x+CELL_W/2, y+CELL_H/2);
+      }
+    });
+  });
+  ctx.font='11px Roboto, sans-serif'; ctx.fillStyle='#4B5563'; ctx.textAlign='center'; ctx.textBaseline='top';
+  [0,3,6,9,12,15,18,21].forEach(h => ctx.fillText(`${h}h`, LABEL_W+h*CELL_W+CELL_W/2, ROWS*CELL_H+3));
+  const legendEl = document.getElementById('heatmap-legend-scale');
+  if (legendEl) legendEl.innerHTML = ['#F8FAFC',...STEPS].map(c=>
+    `<div class="heatmap-legend-cell" style="background:${c};border:1px solid rgba(0,0,0,0.05);"></div>`
+  ).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 7 RENDERER — Payment Flow & Quality
+═══════════════════════════════════════════════════════════════════════ */
+function renderPaymentFlow(filteredSessions) {
+  drawFunnel(computeFunnel(filteredSessions));
+
+  const { labels: ttcLbls, bins: ttcBins } = computeTimeToComplete(filteredSessions);
+  const ttcCtx = document.getElementById('ttc-bar').getContext('2d');
+  if (instTtc) instTtc.destroy();
+  instTtc = new Chart(ttcCtx, {
+    type: 'bar',
+    data: { labels: ttcLbls, datasets: [{ label:'Payments', data:ttcBins, backgroundColor:'#2563EB', borderRadius:5, borderSkipped:false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:i=>` ${i.raw} payments`}, bodyFont:{family:'Roboto, sans-serif',size:14}, padding:8} },
+      scales: {
+        x: { grid:{display:false}, border:{display:false}, ticks:{font:{size:13,family:'Roboto, sans-serif'},color:'#4B5563'} },
+        y: { grid:{color:'rgba(0,0,0,0.05)'}, border:{display:false}, ticks:{font:{size:13,family:'Roboto, sans-serif'},color:'#4B5563'} },
+      },
+      animation: { duration: 400, easing: 'easeOutQuart' },
+    },
+  });
+
+  const pinVal = computePinAttempts(filteredSessions);
+  document.getElementById('pin-hero').textContent = pinVal.toFixed(2);
+  const pinColor = pinVal <= PIN_G_GOOD ? '#16A34A' : pinVal <= PIN_G_WARN ? '#D97706' : '#EF4444';
+  const pinZone  = pinVal <= PIN_G_GOOD ? 'Good' : pinVal <= PIN_G_WARN ? 'Caution' : 'Poor';
+  drawPINBullet(pinVal);
+  const pb = document.getElementById('pin-status-badge');
+  if (pb) { pb.textContent=pinZone; pb.style.background=pinColor+'22'; pb.style.color=pinColor; pb.style.border=`1px solid ${pinColor}66`; }
+
+  const pcRate = computePostCommitSuccessRate(filteredSessions);
+  const pcHero = document.getElementById('post-commit-hero');
+  const pcBadge = document.getElementById('post-commit-status-badge');
+  if (pcRate == null) {
+    pcHero.textContent = '—';
+    if (pcBadge) { pcBadge.textContent = ''; pcBadge.style.cssText = ''; }
+    drawPostCommitBullet(null);
+  } else {
+    pcHero.textContent = fmtPct(pcRate, 2);
+    const pcp = pcRate * 100;
+    const pcColor = pcp >= PC_G_C2G ? '#16A34A' : pcp >= PC_G_P2C ? '#D97706' : '#EF4444';
+    const pcZone  = pcp >= PC_G_C2G ? 'Good' : pcp >= PC_G_P2C ? 'Caution' : 'Poor';
+    drawPostCommitBullet(pcRate);
+    if (pcBadge) {
+      pcBadge.textContent = pcZone;
+      pcBadge.style.background = pcColor + '22';
+      pcBadge.style.color = pcColor;
+      pcBadge.style.border = `1px solid ${pcColor}66`;
+    }
+  }
+}
+
+function drawFunnel(funnelData) {
+  const svg = document.getElementById('funnel-svg');
+  const stepNames = ['Initiated','Recipient Selected','Amount Entered','Confirmation Reached','PIN Attempted','Payment Completed'];
+  drawConversionFunnelIntoSvg(svg, funnelData, (_, i) => stepNames[i]);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ZONE 8 RENDERER — Trust, Safety & Compliance
+═══════════════════════════════════════════════════════════════════════ */
+function renderTrustSafety(filteredOps) {
+  const { crashRate, uptime, kycPassRate, kycStarted, kycApproved, incidents } = computeOpsMetrics(filteredOps);
+
+  /* Crash Rate */
+  const crashEl = document.getElementById('crash-hero');
+  crashEl.textContent = crashRate !== null ? crashRate.toFixed(2) : '—';
+  const crashBadge = document.getElementById('crash-badge');
+  if (crashRate !== null) {
+    const cls = crashRate <= 1.0 ? 'ops-badge-good' : crashRate <= 2.5 ? 'ops-badge-warn' : 'ops-badge-bad';
+    const lbl = crashRate <= 1.0 ? 'Excellent' : crashRate <= 2.5 ? 'Acceptable' : 'Needs Fix';
+    crashBadge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+  } else { crashBadge.innerHTML = ''; }
+
+  /* Uptime */
+  const uptimeEl = document.getElementById('uptime-hero');
+  uptimeEl.textContent = uptime !== null ? uptime.toFixed(2) + '%' : '—';
+  const uptimeBadge = document.getElementById('uptime-badge');
+  if (uptime !== null) {
+    const cls = uptime >= 99.5 ? 'ops-badge-good' : uptime >= 99.0 ? 'ops-badge-warn' : 'ops-badge-bad';
+    const lbl = uptime >= 99.5 ? 'Excellent' : uptime >= 99.0 ? 'Acceptable' : 'Below Target';
+    uptimeBadge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+  } else { uptimeBadge.innerHTML = ''; }
+
+  /* KYC Pass Rate */
+  const kycEl = document.getElementById('kyc-hero');
+  kycEl.textContent = kycPassRate !== null ? fmtPct(kycPassRate, 1) : '—';
+  /* Identity checks have no device or age in the data, so the line says so when those filters are on */
+  const kycScope = state.deviceOS !== 'all' || state.ageCohort !== 'all' ? ' (all devices and ages)' : '';
+  document.getElementById('kyc-sub').textContent = kycPassRate !== null
+    ? `${(kycStarted - kycApproved).toLocaleString()} of ${kycStarted.toLocaleString()} people who started were not approved${kycScope}`
+    : '';
+  const kycBadge = document.getElementById('kyc-badge');
+  if (kycPassRate !== null) {
+    const cls = kycPassRate >= 0.90 ? 'ops-badge-good' : kycPassRate >= 0.80 ? 'ops-badge-warn' : 'ops-badge-bad';
+    const lbl = kycPassRate >= 0.90 ? 'Strong' : kycPassRate >= 0.80 ? 'Needs Improvement' : 'Poor';
+    kycBadge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+  } else { kycBadge.innerHTML = ''; }
+
+  /* Regulatory Incidents */
+  document.getElementById('incidents-hero').textContent = incidents.toString();
+  const incBadge = document.getElementById('incidents-badge');
+  const cls = incidents === 0 ? 'ops-badge-good' : incidents <= 2 ? 'ops-badge-warn' : 'ops-badge-bad';
+  const lbl = incidents === 0 ? 'Clean Record' : incidents <= 2 ? 'Monitor' : 'Action Required';
+  incBadge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+}
+
+function renderNPS(filteredUsers) {
+  const { start, end } = getDateRange();
+  const { score, answers } = computeNPS(filteredUsers, start, end);
+  document.getElementById('nps-hero').textContent = score !== null ? String(score) : '—';
+  document.getElementById('nps-sub').textContent = score !== null
+    ? `Target ${NPS_TARGET} · ${answers.toLocaleString()} answers`
+    : 'No answers in this period';
+  const badge = document.getElementById('nps-badge');
+  if (score !== null) {
+    const cls = score >= NPS_TARGET ? 'ops-badge-good' : score >= 30 ? 'ops-badge-warn' : 'ops-badge-bad';
+    const lbl = score >= NPS_TARGET ? 'On Target' : 'Below Target';
+    badge.innerHTML = `<span class="ops-badge ${cls}">${lbl}</span>`;
+  } else { badge.innerHTML = ''; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   EXECUTIVE STRIP RENDERER
+═══════════════════════════════════════════════════════════════════════ */
+function renderExecStrip(filteredSessions, filteredUsers) {
+  const { start, end } = getDateRange();
+  const filteredUserIds = new Set(filteredUsers.map(u => u.user_id));
+
+  const monthBuckets = [];
+  let cur = new Date(start.getFullYear(), start.getMonth(), 1);
+  while (cur < end) {
+    const nm   = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+    const bEnd = new Date(Math.min(nm.getTime(), end.getTime()));
+    const mauSet = new Set();
+    filteredSessions.forEach(s => {
+      const d = parseDate(s.started_at);
+      if (inRange(d, cur, bEnd)) mauSet.add(s.user_id);
+    });
+    monthBuckets.push({
+      ym: `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`,
+      mau: mauSet.size, start: new Date(cur), end: bEnd,
+    });
+    cur = nm;
+  }
+
+  const growthData = computeMoMUserGrowth(filteredUsers);
+  const rangeGrowth = growthData.filter(g => {
+    const d = ymToDate(g.ym);
+    return d >= start && d < end;
+  });
+  const latestGrowth = rangeGrowth.length ? rangeGrowth[rangeGrowth.length - 1] : null;
+
+  /* ── 1. MAU + MoM signup growth (merged tile) ── */
+  const mauRate = b => {
+    const registered = b ? countRegisteredBy(filteredUsers, b.end) : 0;
+    return registered > 0 ? b.mau / registered : null;
+  };
+  const latestMAURate = mauRate(monthBuckets[monthBuckets.length - 1]);
+  const prevMAURate = mauRate(monthBuckets[monthBuckets.length - 2]);
+  const latestMonth = monthBuckets.length
+    ? monthBuckets[monthBuckets.length - 1].start
+    : null;
+  const latestMonthTxt = latestMonth ? `${MONTH_NAMES[latestMonth.getMonth()]} ${latestMonth.getFullYear()}` : '—';
+  document.getElementById('ex-mau-hero').textContent = fmtPct(latestMAURate, 1);
+  const mauTipRange = document.getElementById('ex-mau-tip-range');
+  if (mauTipRange) {
+    if (latestMonth) {
+      mauTipRange.textContent = `${latestMonthTxt} — MAU for the most recent month in your selected range.`;
+      mauTipRange.style.display = '';
+    } else {
+      mauTipRange.textContent = '';
+      mauTipRange.style.display = 'none';
+    }
+  }
+  let reachPart = null;
+  let reachCls = null;
+  if (prevMAURate !== null && prevMAURate > 0 && latestMAURate !== null) {
+    const pct = (latestMAURate - prevMAURate) / prevMAURate * 100;
+    reachCls = pct >= 0 ? 'exec-badge-up' : 'exec-badge-down';
+    reachPart = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% MoM`;
+  }
+  let signupPart = null;
+  let signupCls = null;
+  if (latestGrowth && latestGrowth.growth !== null) {
+    const pct = latestGrowth.growth * 100;
+    signupCls = pct >= 0 ? 'exec-badge-up' : 'exec-badge-down';
+    signupPart = `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}% signups`;
+  } else if (latestGrowth) {
+    signupCls = 'exec-badge-flat';
+    signupPart = 'first comparable month';
+  }
+  const compoundParts = [reachPart, signupPart].filter(Boolean);
+  let badgeCls = 'exec-badge-flat';
+  if (compoundParts.length === 1) {
+    badgeCls = reachPart ? reachCls : signupCls;
+  } else if (compoundParts.length === 2 && reachCls === signupCls) {
+    badgeCls = reachCls;
+  }
+  const mauBadge = compoundParts.length
+    ? `<span class="exec-badge exec-mau-compound ${badgeCls}">${compoundParts.join(' · ')}</span>`
+    : '';
+  const signups = rangeGrowth.slice(-2).map(g => g.count);
+  document.getElementById('ex-mau-badge').innerHTML = reachPart && signups.length === 2
+    ? withDeltaTip(mauBadge, momTip(`active ${fmtPct(latestMAURate, 1)} vs ${fmtPct(prevMAURate, 1)}, signups ${signups[1]} vs ${signups[0]}`))
+    : mauBadge;
+
+  /* ── 2. Churn Rate ── */
+  const allChurnRates = computeMonthlyChurnRates(state.sessions, filteredUserIds);
+  const rangeChurnRates = allChurnRates.filter(c => {
+    const d = ymToDate(c.ym);
+    return d >= start && d < end;
+  });
+  const latestChurn = rangeChurnRates.length ? rangeChurnRates[rangeChurnRates.length - 1].rate : null;
+  const prevChurn   = rangeChurnRates.length > 1 ? rangeChurnRates[rangeChurnRates.length - 2].rate : null;
+  document.getElementById('ex-churn-hero').textContent = latestChurn !== null ? fmtPct(latestChurn, 1) : '—';
+  if (latestChurn !== null && prevChurn !== null) {
+    const diff = latestChurn - prevChurn;
+    const diffAbs = Math.abs(prevChurn > 0 ? diff / prevChurn * 100 : 0);
+    const cls = diff <= 0 ? 'exec-badge-up' : 'exec-badge-down';
+    document.getElementById('ex-churn-badge').innerHTML = withDeltaTip(
+      `<span class="exec-badge ${cls}">${diff <= 0 ? '▼' : '▲'} ${diffAbs.toFixed(1)}% MoM</span>`,
+      momTip(`${fmtPct(latestChurn, 1)} vs ${fmtPct(prevChurn, 1)}`));
+  } else if (latestChurn !== null) {
+    const cls = latestChurn < 0.15 ? 'exec-badge-up' : latestChurn < 0.30 ? 'exec-badge-warn' : 'exec-badge-down';
+    const lbl = latestChurn < 0.15 ? 'Low' : latestChurn < 0.30 ? 'Moderate' : 'High';
+    document.getElementById('ex-churn-badge').innerHTML = `<span class="exec-badge ${cls}">${lbl}</span>`;
+  } else {
+    document.getElementById('ex-churn-badge').innerHTML = '';
+  }
+
+  /* ── 3. NSM ── */
+  const { nsmOverall } = computeNSM(filteredSessions);
+  document.getElementById('ex-nsm-hero').textContent = nsmOverall.toFixed(2);
+  const nsmCls = nsmOverall < 2 ? 'exec-badge-down' : nsmOverall < 3 ? 'exec-badge-warn' : 'exec-badge-up';
+  const nsmLbl = nsmOverall < 2 ? 'Poor' : nsmOverall < 3 ? 'Acceptable' : 'Good';
+  const nsmTargetHint = ` <span class="exec-badge exec-badge-flat">Target: 3</span>`;
+  document.getElementById('ex-nsm-badge').innerHTML = `<span class="exec-badge ${nsmCls}">${nsmLbl}</span>${nsmTargetHint}`;
+
+  /* ── 4. D30 Retention ── */
+  const d30 = computeD30RetentionBlended(filteredUsers);
+  document.getElementById('ex-d30-hero').textContent = d30 !== null ? fmtPct(d30, 1) : '—';
+  if (d30 !== null) {
+    const cls = d30 >= 0.40 ? 'exec-badge-up' : d30 >= 0.25 ? 'exec-badge-warn' : 'exec-badge-down';
+    const lbl = d30 >= 0.40 ? 'Above target' : d30 >= 0.25 ? 'Below target' : 'At risk';
+    document.getElementById('ex-d30-badge').innerHTML = `<span class="exec-badge ${cls}">${lbl}</span> <span class="exec-badge exec-badge-flat">Target: 40%</span>`;
+  } else {
+    document.getElementById('ex-d30-badge').innerHTML =
+      `<span class="exec-badge exec-badge-flat">Insufficient data</span>`;
+  }
+
+  /* ── 5. Revenue ── */
+  const totalRevenue = computeRevenue(filteredSessions);
+  document.getElementById('ex-revenue-hero').textContent = fmtEurAbbrev(totalRevenue);
+  if (monthBuckets.length >= 2) {
+    const lastB = monthBuckets[monthBuckets.length - 1];
+    const prevB = monthBuckets[monthBuckets.length - 2];
+    const lastRev = computeRevenue(filteredSessions.filter(s => inRange(parseDate(s.started_at), lastB.start, lastB.end)));
+    const prevRev = computeRevenue(filteredSessions.filter(s => inRange(parseDate(s.started_at), prevB.start, prevB.end)));
+    if (prevRev > 0) {
+      const pct = (lastRev - prevRev) / prevRev * 100;
+      const cls = pct >= 0 ? 'exec-badge-up' : 'exec-badge-down';
+      document.getElementById('ex-revenue-badge').innerHTML = withDeltaTip(
+        `<span class="exec-badge ${cls}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(1)}% MoM</span>`,
+        momTip(`${fmtEur(lastRev, 0)} vs ${fmtEur(prevRev, 0)}`));
+    } else {
+      document.getElementById('ex-revenue-badge').innerHTML = '';
+    }
+  } else {
+    document.getElementById('ex-revenue-badge').innerHTML = '';
+  }
+
+  /* ── 6. LTV : CAC ── */
+  const sumMAU = monthBuckets.reduce((s, b) => s + b.mau, 0);
+  const rpau   = computeRevenuePerActiveUser(totalRevenue, sumMAU);
+  const avgChurn = rangeChurnRates.length
+    ? rangeChurnRates.reduce((s, c) => s + c.churned, 0) / rangeChurnRates.reduce((s, c) => s + c.base, 0)
+    : null;
+
+  const cacExec = computeCohortCAC(filteredUsers, start, end);
+  if (rpau > 0 && avgChurn && avgChurn > 0 && cacExec && cacExec > 0) {
+    const ltv   = computeLTV(rpau, computeGrossMarginMetrics(filteredSessions).pct, avgChurn);
+    const ratio = ltv / cacExec;
+    document.getElementById('ex-ltvcac-hero').textContent = ratio.toFixed(1) + ' : 1';
+    const cls = ratio >= 3 ? 'exec-badge-up' : ratio >= 1.5 ? 'exec-badge-warn' : 'exec-badge-down';
+    const lbl = ratio >= 3 ? 'Above benchmark' : ratio >= 1.5 ? 'Below benchmark' : 'At risk';
+    document.getElementById('ex-ltvcac-badge').innerHTML = `<span class="exec-badge ${cls}">${lbl}</span>`;
+  } else {
+    document.getElementById('ex-ltvcac-hero').textContent = '—';
+    document.getElementById('ex-ltvcac-badge').innerHTML  =
+      `<span class="exec-badge exec-badge-flat">Insufficient data</span>`;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   FILTER CONTROL
+═══════════════════════════════════════════════════════════════════════ */
+function onFilterChange() {
+  state.fromYM    = document.getElementById('filter-from-month').value;
+  state.toYM      = document.getElementById('filter-to-month').value;
+  state.deviceOS  = document.getElementById('filter-device-os').value;
+  state.ageCohort = document.getElementById('filter-age-cohort').value;
+  state.paymentType = document.getElementById('filter-payment-type').value;
+
+  if (state.fromYM > state.toYM) {
+    state.toYM = state.fromYM;
+    document.getElementById('filter-to-month').value = state.toYM;
+  }
+  renderAll();
+}
+
+function setPeriodBreakdown(bd) {
+  state.periodBreakdown = bd;
+  document.querySelectorAll('.period-btn').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.bd === bd)
+  );
+  renderAll();
+}
+
+function resetFilters() {
+  state.fromYM = '2024-04'; state.toYM = '2026-03';
+  state.periodBreakdown = 'month';
+  state.deviceOS = 'all'; state.ageCohort = 'all'; state.paymentType = 'all';
+  document.getElementById('filter-from-month').value  = state.fromYM;
+  document.getElementById('filter-to-month').value    = state.toYM;
+  document.getElementById('filter-device-os').value   = state.deviceOS;
+  document.getElementById('filter-age-cohort').value  = state.ageCohort;
+  document.getElementById('filter-payment-type').value = state.paymentType;
+  document.querySelectorAll('.period-btn').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.bd === 'month')
+  );
+  renderAll();
+}
+
+function populateMonthDropdowns() {
+  const months = [];
+  let cur = new Date(2024, 3, 1);
+  const dataEnd = new Date(2026, 2, 1);
+  while (cur <= dataEnd) {
+    months.push(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`);
+    cur = new Date(cur.getFullYear(), cur.getMonth()+1, 1);
+  }
+  const fromSel = document.getElementById('filter-from-month');
+  const toSel   = document.getElementById('filter-to-month');
+  months.forEach(ym => {
+    const [y, m] = ym.split('-').map(Number);
+    const label  = `${MONTH_NAMES[m-1]} ${y}`;
+    fromSel.add(new Option(label, ym, ym === state.fromYM, ym === state.fromYM));
+    toSel.add(  new Option(label, ym, ym === state.toYM,   ym === state.toYM));
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════════════════════════════════════ */
+function renderAll() {
+  const filteredUsers    = getFilteredUsers();
+  const filteredSessions = getFilteredSessions();
+  const filteredOps      = getFilteredOps();
+
+  /* Update header subtitle */
+  const { start, end } = getDateRange();
+  const sm = `${MONTH_NAMES[start.getMonth()]} ${start.getFullYear()}`;
+  const em = `${MONTH_NAMES[end.getMonth()-1 < 0 ? 11 : end.getMonth()-1]} ${end.getMonth()===0?end.getFullYear()-1:end.getFullYear()}`;
+  document.getElementById('header-subtitle').textContent =
+    `Success Metrics · Simulated data from an imagined successful launch, including shop and bill payments · ${filteredUsers.length} users · ${sm} – ${em}`;
+
+  renderExecStrip(filteredSessions, filteredUsers);
+
+  /* Zone 2 — Health Pulse */
+  renderNSM(filteredSessions);
+  renderMAU(filteredSessions, filteredUsers);
+  renderCohortRetention();
+
+  /* Zone 3 — Financial Performance */
+  renderFinancialPerformance(filteredSessions, filteredUsers);
+
+  /* Zone 4 — Unit Economics */
+  renderUnitEconomics(filteredSessions, filteredUsers);
+
+  /* Zone 5 — Growth & Acquisition */
+  renderGrowthAcquisition(filteredSessions, filteredUsers, filteredOps);
+
+  /* Zone 6 — User Behaviour & Card Ecosystem */
+  renderUserBehaviour(filteredSessions, filteredUsers);
+  renderCardEcosystem(filteredSessions, filteredUsers);
+
+  /* Zone 7 — Payment Flow & Quality */
+  renderPaymentFlow(filteredSessions);
+
+  /* Zone 8 — Trust, Safety & Compliance */
+  renderTrustSafety(filteredOps);
+  renderNPS(getFilteredUsers());
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   DATA LOADING
+═══════════════════════════════════════════════════════════════════════ */
+async function loadData() {
+  const [uRes, sRes, bRes, oRes] = await Promise.all([
+    fetch('bulpay_users.csv'),
+    fetch('bulpay_sessions.csv'),
+    fetch('bulpay_balances.csv'),
+    fetch('bulpay_ops.csv'),
+  ]);
+
+  if (!uRes.ok || !sRes.ok || !bRes.ok || !oRes.ok) throw new Error('CSV fetch failed');
+
+  const [uText, sText, bText, oText] = await Promise.all([uRes.text(), sRes.text(), bRes.text(), oRes.text()]);
+  const stripBom = t => {
+    if (t == null || t === '') return t;
+    return t.charCodeAt(0) === 0xfeff ? t.slice(1) : t;
+  };
+  const parseOpts = {
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: h => String(h).replace(/^\uFEFF/, '').trim(),
+  };
+
+  state.users    = Papa.parse(stripBom(uText), parseOpts).data;
+  state.sessions = Papa.parse(stripBom(sText), parseOpts).data;
+  state.balances = Papa.parse(stripBom(bText), parseOpts).data;
+  state.ops      = Papa.parse(stripBom(oText), parseOpts).data;
+
+  populateMonthDropdowns();
+  document.getElementById('loading-overlay').style.display = 'none';
+
+  renderAll();
+
+  requestAnimationFrame(() => {
+    const fs = getFilteredSessions();
+    const { nsmOverall } = computeNSM(fs);
+    drawNSMBullet(nsmOverall);
+    drawPINBullet(computePinAttempts(fs));
+    drawPostCommitBullet(computePostCommitSuccessRate(fs));
+    drawHeatmap(computeHeatmap(fs));
+    drawFunnel(computeFunnel(fs));
+    drawRegistrationFunnel(computeRegistrationFunnel(getFilteredOps(), getFilteredUsers(), state.sessions));
+  });
+}
+
+window.addEventListener('resize', () => {
+  if (!state.sessions.length) return;
+  const fs = getFilteredSessions();
+  const { nsmOverall } = computeNSM(fs);
+  drawNSMBullet(nsmOverall);
+  drawPINBullet(computePinAttempts(fs));
+  drawPostCommitBullet(computePostCommitSuccessRate(fs));
+  drawHeatmap(computeHeatmap(fs));
+  drawFunnel(computeFunnel(fs));
+  drawRegistrationFunnel(computeRegistrationFunnel(getFilteredOps(), getFilteredUsers(), state.sessions));
+});
+
+// Chart.js 4.4.3 can snap a chart back to its old size on the first resize after loading,
+// so once the window stops changing every chart is fitted to its card again.
+let chartFitTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(chartFitTimer);
+  chartFitTimer = setTimeout(() => Object.values(Chart.instances).forEach(chart => chart.resize()), 150);
+});
+
+/* ═══════════════════════════════════════════════════════════════════════
+   BADGE TOOLTIP — hover, tap or keyboard focus on any change badge
+═══════════════════════════════════════════════════════════════════════ */
+// Moves an open "i" note sideways so it never runs off the edge of the screen
+(function initInfoTips() {
+  const EDGE = 8;
+  document.querySelectorAll('.exec-tip').forEach(tip => {
+    const popup = tip.querySelector('.exec-tip-popup');
+    const place = () => {
+      popup.style.display = 'block';
+      const width = popup.offsetWidth;
+      popup.style.display = '';
+      const box = tip.getBoundingClientRect();
+      const left = box.left + box.width / 2 - width / 2;
+      const maxLeft = document.documentElement.clientWidth - EDGE - width;
+      const shift = Math.max(EDGE, Math.min(left, maxLeft)) - left;
+      popup.style.setProperty('--tip-shift', `${shift}px`);
+    };
+    tip.addEventListener('pointerenter', place);
+    tip.addEventListener('focusin', place);
+  });
+})();
+
+(function initDeltaTip() {
+  const tip = document.createElement('div');
+  tip.id = 'delta-tip';
+  tip.setAttribute('role', 'tooltip');
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  let owner = null;
+
+  const hide = () => {
+    if (owner) owner.removeAttribute('aria-describedby');
+    owner = null;
+    tip.hidden = true;
+  };
+  const show = badge => {
+    if (badge === owner) return;
+    hide();
+    owner = badge;
+    badge.setAttribute('aria-describedby', 'delta-tip');
+    tip.textContent = badge.dataset.deltaTip;
+    tip.hidden = false;
+    place();
+  };
+  const place = () => {
+    if (!owner) return;
+    if (!owner.isConnected) { hide(); return; }
+    const b = owner.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    const screenW = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const below = b.bottom + 6 + t.height <= window.innerHeight;
+    tip.style.left = `${Math.max(8, Math.min(b.left, screenW - t.width - 8))}px`;
+    tip.style.top  = `${below ? b.bottom + 6 : b.top - t.height - 6}px`;
+  };
+  const onEnter = e => {
+    const badge = e.target.closest?.('[data-delta-tip]');
+    if (badge) show(badge); else hide();
+  };
+  if (window.matchMedia('(hover: hover)').matches) document.addEventListener('mouseover', onEnter);
+  document.addEventListener('focusin', onEnter);
+  document.addEventListener('pointerdown', onEnter);   /* phones: tap a badge to open, tap elsewhere to close */
+  document.addEventListener('focusout', e => { if (e.target === owner) hide(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+  window.addEventListener('scroll', place, true);
+  window.addEventListener('resize', hide);
+})();
+
+/* ═══════════════════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════════════════ */
+loadData().catch(err => {
+  console.error(err);
+  document.getElementById('loading-overlay').innerHTML = `
+    <span style="color:var(--color-bad);font-size:16px;text-align:center;padding:0 24px;">
+      ⚠ The dashboard could not load.<br>
+      <span style="font-weight:300;font-size:14px;color:var(--color-txt-muted);">
+        Check your internet connection and refresh the page. If you opened the file from your computer,
+        run <code>python3 -m http.server 8080</code> in its folder first.
+      </span>
+    </span>`;
+});
+</script>
+
+</body>
+</html>
